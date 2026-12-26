@@ -1,0 +1,111 @@
+/* 아무거나 추천(roll)과 말로 찾기(hear). app.js가 PICK(A)로 불러 쓴다. 서버도 인공지능 모델도 쓰지 않고 이 화면 안에서만 돈다.
+   roll: 재홍 님(2026-12-24) "고르는 것 자체가 귀찮은 사람이 있으니 아주 쉽게 아무거나 추천받게, 매번 같은 로직이면 시시하다". 누르면 바로 한 집을 보여 준다. 고르는 기준(RECIPE)만 매번 바꾸고, 최근에 쓴 기준과 집은 피한다. 룰렛·주사위 같은 게임은 넣지 않는다("앱이 후져진다"고 했다).
+   hear: "누구랑 갈 건데, 뭐 먹고 싶은데"를 낱말 규칙으로 알아듣는다. 새 표현은 WHO, MOOD에 한 줄 더하면 된다. 틀리면 안 되는 시설(룸, 주차)은 확인된 자료가 없으면 없다고 말한다. */
+const PICK = A => {
+const sq = s => String(s || '').toLowerCase().replace(/\s/g, ''), menu = p => (p.f || '') + ' ' + p.n, rnd = a => a[Math.floor(Math.random() * a.length)];
+const K = (...k) => p => k.includes(p.k), RE = (r, no) => p => r.test(menu(p)) && !(no && no.test(menu(p)));
+const HOT = RE(/국밥|탕|전골|찌개|칼국수|수제비|곰국|설렁|해장|만둣국|만두국|떡국|짬뽕|우동|라멘|쌀국수|샤브|어죽|순두부|백숙|국수|훠궈|잔치/, /탕수육|비빔|막국수|콩국수|냉|들기름|볶음우동/), COLD = RE(/냉면|밀면|막국수|콩국수|물회|소바|메밀|빙수|초계|냉우동/), SPICY = RE(/매운|매콤|떡볶이|낙지볶음|쭈꾸미|주꾸미|마라|짬뽕|닭볶음|닭도리|떡도리|두루치기|제육|불족|코다리|오징어볶음|육개장|아귀찜|아구찜|부대찌개|똠|탄탄|닭발|비빔국수|쫄면|김치찌개|닭갈비|민물매운탕|불고기골목/), HANG = RE(/해장|국밥|북엇|북어|황태|콩나물|짬뽕|복국|복어|곰탕|설렁|순대국|선지|대구탕|재첩|다슬기|올갱이|동태탕|생태탕|육개장|콩국수/), LIGHT = RE(/두부|쌈밥|나물|보리밥|샐러드|메밀|막국수|냉면|죽|백숙|곤드레|비건|사찰|생선구이|고등어|청국장|된장|초밥|스시|쌀국수|국수/, /족발|비빔국수/), FAT = RE(/삼겹|곱창|대창|막창|족발|치킨|통닭|튀김|돈까스|돈가스|카츠|버거|피자|갈비|탕수육/), SEA = p => p.k == '해산물' || /회|초밥|스시|해물|조개|굴|게장|생선|갈치|대구탕|낙지|주꾸미|쭈꾸미|장어|꽃게|물회/.test(p.f || '');
+const hour = () => A.kst().getUTCHours(), month = () => A.kst().getUTCMonth() + 1;
+
+/* ───────── 아무거나 추천 ───────── */
+const SEASON = () => { const m = month(); return m > 11 || m < 3 ? ['추운 날 당기는 국물집으로 골랐습니다', p => HOT(p) || /굴|방어|과메기/.test(menu(p))] : m < 6 ? ['봄에 당기는 메뉴로 골랐습니다', RE(/주꾸미|쭈꾸미|도다리|나물|쌈|멍게|바지락|미나리|막국수|꽃게|보리밥/)] : m < 9 ? ['더운 날 당기는 시원한 메뉴로 골랐습니다', p => COLD(p) || /삼계|백숙|장어/.test(menu(p))] : ['가을에 당기는 메뉴로 골랐습니다', RE(/전어|대하|새우|꽃게|게장|버섯|추어|장어|갈비|전골/)]; };
+const CLOCK = () => { const h = hour(); return h >= 5 && h < 10 ? ['아침에 속 편한 집으로 골랐습니다', p => HANG(p) || K('국밥·탕')(p)] : h < 14 && h >= 10 ? ['점심으로 좋은 집입니다', p => p.pr < 3 && K('면·만두', '국밥·탕', '분식', '한식', '일식', '중식')(p)] : h >= 14 && h < 17 ? ['지금 시간에 가볍게 먹기 좋은 집입니다', p => K('분식', '면·만두', '빵·카페')(p)] : h >= 17 && h < 21 ? ['저녁으로 좋은 집입니다', K('고기', '해산물', '다이닝', '양식', '한식', '중식')] : ['늦은 시간에 어울리는 집입니다', p => p.kd.includes('drink') || K('술집', '국밥·탕')(p)]; };
+const RECIPE = [
+  {k: 'most', w: 2, f: () => ['여러 사람이 겹쳐 고른 집입니다', p => p.sp.length > 2]},
+  {k: 'season', w: 2, f: SEASON}, {k: 'clock', w: 2, f: CLOCK},
+  {k: 'old', f: () => ['오래 이어 온 집으로 골랐습니다', p => p.mo.includes('old')]},
+  {k: 'guide', f: () => ['미쉐린과 인플루언서가 함께 고른 집입니다', p => p.inf > 0 && p.m.some(m => m.g)]},
+  {k: 'spicy', f: () => ['매콤한 메뉴로 골랐습니다', SPICY]},
+  {k: 'cheap', f: () => ['부담 없이 한 끼 하기 좋은 집입니다', p => p.pr == 1]},
+  {k: 'hidden', wide: 1, f: () => ['아직 덜 알려진 집으로 골랐습니다', p => p.sp.length == 1 && p.jh && !p.m.some(m => m.g)]},
+  {k: 'jh', wide: 1, f: () => ['이번에는 홍재가 저장해 둔 집입니다', p => p.jh]},
+  {k: 'tv', f: () => ['방송과 인플루언서가 함께 고른 집입니다', p => p.inf > 0 && p.sp.length > p.inf && !p.m.some(m => m.g)]},
+  {k: 'solo', w: 3, wide: 1, f: (B, last) => { const n = {}; for (const p of B) for (const c of p.sp) if (/^(yt|ig)$/.test(A.CH()[c].k)) n[c] = (n[c] || 0) + 1; const L = Object.keys(n).filter(c => n[c] > 3 && c != last); if (!L.length) return null; const c = rnd(L); return ['이번에는 ' + A.josa(A.nick(c), '이', '가') + ' 고른 집입니다', p => p.sp.includes(c), c]; }},
+  {k: 'kind', w: 2, f: (B, last) => { const n = {}; for (const p of B) if (p.k) n[p.k] = (n[p.k] || 0) + 1; const L = Object.keys(n).filter(k => n[k] > 2 && k != last); if (!L.length) return null; const k = rnd(L); return ['이번에는 ' + k.replace('·', '이나 ') + ' 쪽으로 골랐습니다', p => p.k == k, k]; }},
+  {k: 'rand', f: () => [A.mine() ? '홍재가 저장해 둔 집 가운데 하나입니다' : '믿는 사람들이 고른 집 가운데 하나입니다', () => true]}];
+const MEM = 'matbi.play'; let mem = {r: [], p: [], c: '', d: ''}; try { mem = {...mem, ...JSON.parse(localStorage.getItem(MEM) || '{}')}; } catch {}
+const keep = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch {} }, put = (k, v, n) => { mem[k] = [v, ...mem[k].filter(x => x != v)].slice(0, n); };
+const order = L => L.map(p => [Math.random() ** (1 / A.good(p)), p]).sort((a, b) => b[0] - a[0]).map(a => a[1]);
+/* B: 지금 화면의 집, W: 같은 곳에 있는 집 전부. 사람이나 조건을 골라 두었으면 그 안에서만 뽑는다. */
+function roll(B, W, tied) {
+  if (!B.length) return null; const M = []; let T = B.filter(p => p.k != '빵·카페'); if (T.length < 3) T = B; let U = W.filter(p => p.k != '빵·카페' || T == B);
+  /* 배고파서 누르는 단추라, 예약해야 하는 코스 요리는 직접 고르지 않은 한 나오지 않는다 */ const easy = L => { const X = L.filter(p => p.pr != 3 && p.k != '다이닝'); return tied || X.length < 8 ? L : X; }; T = easy(T); U = easy(U);
+  for (const r of RECIPE) { if (r.wide && tied) continue; const src = r.wide ? U : T, g = r.f(src, r.k == 'solo' ? mem.c : r.k == 'kind' ? mem.d : ''); if (!g) continue; let L = src.filter(g[1]), wide = r.wide; if (L.length < 4 && !tied && U.length > T.length) { const X = U.filter(g[1]); if (X.length > 3) { L = X; wide = 1; } } if (L.length > (tied || r.k == 'rand' ? 0 : 3)) M.push({k: r.k, n: g[0], c: g[2], L, w: r.w || 1}); }
+  const un = p => !mem.p.includes(p.id), M1 = M.filter(m => m.L.some(un)), M2 = M1.length ? M1 : M, fresh = M2.filter(m => !mem.r.includes(m.k)), Z = fresh.length ? fresh : M2.filter(m => m.k != mem.r[0]).length ? M2.filter(m => m.k != mem.r[0]) : M2; let x = Math.random() * Z.reduce((s, m) => s + m.w, 0), m = Z[0]; for (const z of Z) if ((x -= z.w) <= 0) { m = z; break; }
+  const O = [...order(m.L.filter(un)), ...order(m.L.filter(p => !un(p)))]; /* 최근에 보여 준 집은 맨 뒤로 */ put('r', m.k, Math.min(5, M.length - 1)); if (m.k == 'solo') mem.c = m.c; if (m.k == 'kind') mem.d = m.c; keep(); return {k: m.k, n: m.n, count: m.L.length, P: O.slice(0, 30)}; }
+const saw = id => { put('p', id, 40); keep(); };
+
+/* ───────── 말로 찾기 ───────── */
+/* 누구랑: [말, 이름표, 점수, 확인해 줄 시설] */
+const WHO = [
+  [/시?부모님|어머니|아버지|어머님|아버님|엄마|아빠|장모님?|장인|어르신|할머니|할아버지|친정|시댁/, '부모님과', p => (K('한식', '국밥·탕', '해산물', '고기', '중식', '일식')(p) ? 2 : 0) + (p.mo.includes('biz') ? 1 : 0) - (K('술집', '분식', '아시안')(p) ? 3 : 0) - (SPICY(p) ? 1 : 0), ['room', 'park']],
+  [/아이|애기|아기|아들|딸|애들|유아|조카|초등학생|유치원/, '아이와', p => (K('한식', '면·만두', '양식', '중식', '분식')(p) ? 2 : 0) - (K('술집', '다이닝')(p) ? 4 : 0) - (SPICY(p) ? 3 : 0) + (/돈까스|돈가스|카츠|국수|만두|피자|파스타|갈비|불고기/.test(menu(p)) ? 1 : 0), ['chair']],
+  [/소개팅|썸|선보|첫 ?데이트/, '소개팅', p => (K('양식', '일식', '다이닝')(p) ? 3 : 0) + (p.pr > 1 ? 1 : 0) - (K('국밥·탕', '술집', '분식', '고기')(p) ? 3 : 0)],
+  [/여자 ?친구|남자 ?친구|여친|남친|데이트|애인|와이프|아내|남편|커플|연인/, '데이트', p => (K('양식', '일식', '다이닝', '아시안')(p) ? 2 : 0) + (p.mo.includes('talk') ? 1 : 0) - (K('국밥·탕', '분식')(p) ? 1 : 0)],
+  [/거래처|접대|대접|클라이언트|고객사|상무님?|전무님?|임원|사장님?|교수님?|상견례|귀한 손님/, '대접하는 자리', p => (p.mo.includes('biz') ? 3 : 0) + (p.pr == 3 ? 1 : 0) - (K('분식', '술집')(p) || p.pr == 1 ? 3 : 0), ['room', 'book']],
+  [/회식|단체|팀(?= ?(?:점심|저녁|원|회식|끼리))|팀원|동료|부서|송년회|신년회|뒤풀이|동창|모임|여럿|워크숍|워크샵/, '여럿이', p => (K('고기', '해산물', '중식', '술집', '한식')(p) ? 2 : 0) - (K('다이닝', '분식')(p) ? 2 : 0) + (/족발|보쌈|곱창|삼겹|회|전골|탕수육/.test(p.f || '') ? 1 : 0), ['room']],
+  [/혼자|혼밥|나 ?홀로|혼술/, '혼자', p => (K('국밥·탕', '면·만두', '분식', '일식')(p) ? 3 : 0) + (p.mo.includes('fast') ? 1 : 0) - (K('고기', '다이닝', '해산물')(p) ? 2 : 0)],
+  [/친구/, '친구와', p => (p.kd.includes('drink') || K('분식', '아시안', '양식', '고기')(p) ? 1 : 0)]];
+const MOOD = [
+  [/생일|기념일|결혼|프로포즈|특별한 ?날|축하/, '특별한 날', p => (p.pr == 3 ? 3 : 0) + (p.m.some(m => /스타/.test(m.g || '')) ? 1 : 0) - (p.pr == 1 ? 3 : 0), ['book']],
+  [/해장|숙취|술 ?마셨|술 ?마셔서|술 ?먹었|속 ?쓰|속이 ?안 ?좋/, '해장', p => HANG(p) ? 5 : -2],
+  [/뜨끈|뜨거운|따뜻|따끈|국물|비 ?오|비가|비 ?와|눈 ?오|눈이|눈 ?와|추워|춥|추운|쌀쌀|으슬|감기|몸살/, '뜨끈한 국물', p => HOT(p) ? 5 : -2],
+  [/시원|더워|덥|더운|더울|찜통|폭염/, '시원한 것', p => COLD(p) ? 5 : -2],
+  [/매운|매콤|맵|얼얼|스트레스|빨간|화끈|열받|화나|짜증/, '매운 것', p => SPICY(p) ? 5 : -2],
+  [/가볍|가벼|건강|담백|속 ?편|살 ?빼|다이어트|소화|부담 ?없이 ?먹/, '가볍게', p => LIGHT(p) ? 4 : FAT(p) ? -4 : 0],
+  [/든든|배고|허기|푸짐|잔뜩|배부|많이 ?먹|힘 ?나|몸보신|보양/, '든든하게', p => K('고기', '국밥·탕')(p) ? 2 : /백숙|삼계|장어|갈비|정식|쌈밥/.test(menu(p)) ? 2 : 0],
+  [/기름진|느끼|튀긴|바삭/, '기름진 것', p => FAT(p) ? 4 : -1],
+  [/조용|오붓|시끄럽지|아늑/, '조용한 자리', p => (K('다이닝', '일식', '양식')(p) ? 2 : K('한식')(p) ? 1.5 : 0) + (p.mo.includes('biz') ? 1.5 : 0) - (K('고기', '술집', '분식')(p) ? 4 : 0), ['room']],
+  [/분위기/, '분위기 좋은 데', p => K('양식', '다이닝', '일식')(p) ? 2 : K('분식', '국밥·탕')(p) ? -3 : 0],
+  [/얘기|이야기|대화|편하게|편한 ?데|수다|천천히/, '편하게 얘기', p => (p.mo.includes('talk') ? 2 : -1) - (p.mo.includes('fast') ? 1 : 0), ['room']],
+  [/빨리|빠르게|급하|급해|간단|금방|후딱|시간 ?없|바빠|바쁘/, '빨리 한 끼', p => p.mo.includes('fast') ? 4 : -2],
+  [/노포|오래된|옛날|전통|레트로|세월/, '오래된 집', p => p.mo.includes('old') ? 5 : -1],
+  [/숨은|안 ?알려|덜 ?알려|현지인|나만 ?아는|동네 ?사람/, '덜 알려진 집', p => p.sp.length < 2 && !p.m.some(m => m.g) ? 3 : -3],
+  [/유명|핫한|핫플|줄 ?서|인기|검증|확실한/, '많이 겹친 집', p => p.sp.length * 1.5],
+  [/색다른|이색|새로운|안 ?먹어 ?본|특이|이국/, '색다른 것', p => K('아시안')(p) || /양고기|양갈비|타코|마라|훠궈|커리|민물|참게/.test(menu(p)) ? 4 : 0],
+  [/2차|이차|입가심/, '2차', p => K('술집')(p) ? 4 : p.kd.includes('drink') ? 1 : -2],
+  [/점심/, '점심', p => p.pr < 3 ? .5 : -.5], [/밤에|야식|새벽|늦은|늦게/, '늦은 시간', p => p.kd.includes('drink') || K('국밥·탕')(p) ? 2 : 0], [/아침/, '아침', p => HANG(p) || K('국밥·탕')(p) ? 3 : 0]];
+const FOOD = [[/고깃집|고기집|고기|육류/, '고기', K('고기')], [/회식/, '', null], [/횟집|생선회|회(?=$|[\s,.]|나|랑|가|는|를|도|에|먹|말)/, '회', p => /회(?!관|동|현)/.test(p.f || '') && !/육회|회관/.test(p.f || '')], [/해산물|해물|수산/, '해산물', SEA], [/중국집|중식|중국 ?음식|중화/, '중식', K('중식')], [/일식|일본 ?음식/, '일식', K('일식')], [/스시|초밥/, '초밥', RE(/스시|초밥|오마카세/)], [/양식|이탈리안|레스토랑/, '양식', K('양식', '다이닝')], [/파스타|스파게티/, '파스타', p => /파스타|스파게티|이탈리안|라구|라자냐|뇨끼/.test(menu(p))], [/한식|집밥|백반|(?:^|[\s,])밥집/, '한식', K('한식')], [/분식/, '분식', K('분식')], [/동남아|베트남|태국|인도 ?음식|아시안/, '아시안', K('아시안')], [/국밥/, '국밥', p => p.k == '국밥·탕' || /국밥/.test(menu(p))], [/면 ?요리|면류|국수류|면 ?종류|면(?=$|[\s,.])/, '면', K('면·만두')], [/코스|파인다이닝|오마카세/, '코스', p => p.k == '다이닝' || /코스|오마카세/.test(menu(p))], [/치킨|통닭/, '치킨', RE(/치킨|통닭|닭강정/)], [/빵집?|베이커리/, '빵', RE(/빵|크루아상|도넛|베이글|식빵|소금빵|베이커리|꽈배기|케이크/)], [/술집|한잔|한 ?잔|술(?! ?마셨| ?먹었| ?깨)|소주|맥주|와인|막걸리|안주/, '술 한잔', p => p.kd.includes('drink')], [/카페|커피|디저트|케이크|달달|단 ?거|빙수/, '디저트', p => p.k == '빵·카페']];
+const NEED = [[/주차|차 ?가지|차로|차 ?끌/, 'park', '주차'], [/룸|개별|방 ?있|방이|독립된/, 'room', '룸'], [/유아 ?의자|아기 ?의자/, 'chair', '유아의자'], [/콜키지|와인 ?가져|와인 ?들고/, 'cork', '콜키지'], [/예약/, 'book', '예약'], [/지금|문 ?연|영업 ?중|열려/, 'open', '지금 영업']];
+const STOP = new Set('맛집 추천 가자 갈 간 건데 거 데 곳 집 근처 정도 같이 함께 먹고 싶어 싶은데 싶다 먹을 먹기 오늘 내일 저녁 점심 아침 우리 좀 뭐 뭔가 어디 어디서 있는 없는 좋은 괜찮은 맛있는 만한 하는 할 가는 갈만한 나온 다녀온 고른 추천한 알려줘 찾아줘 골라줘 해줘 줘 쪽 쪽으로 에서 이서 둘이 셋이 넷이 사람 명 원 만 안쪽 이하 이내 정식 요리 음식 메뉴 식당 가게 거기 여기 저기 그냥 진짜 아주 너무 되게 약간 조금 말고 빼고 하고 인데 이고 이랑 누구 누구랑 국물 날 날씨 기분 느낌 스타일 종류 하나 한곳 한군데 어때 어디가 갈까 먹지 먹을까 뭐먹지 자리 되는 돼 있으면 좋겠어 좋겠는데 좋겠다 먹으러 가고 모시고 데리고 주말 평일 이번 다음 아무거나 아무 갈건데 있어 없어 당겨 땡겨 유튜버 방송'.split(' '));
+const trim = t => t.replace(/(에서는|에서|에게|한테|으로|까지|부터|근처|쪽|이랑|랑|하고|인데|이고|이나|은|는|이|가|을|를|도|의|에|나|과|와|로|만)$/, '');
+const NO = '(?:말고|빼고|빼 ?줘|빼(?=$|[\\s,.])|제외|싫|별로|못 ?먹|못먹|안 ?먹|안 ?땡|안 ?당|안 ?되|질렸|질려|물렸|물려|지겨|아닌 ?거|아닌 ?데|피하고)';
+const about = w => { w = w.trim(); if (!w) return null; for (const [r, n, f] of FOOD) if (f && r.test(w)) return [n, f]; for (const [r, n, f] of MOOD) if (r.test(w)) { const g = {'매운 것': SPICY, '기름진 것': FAT, '뜨끈한 국물': HOT, '시원한 것': COLD}[n]; if (g) return [n, g]; } const t = trim(w); if (t.length > 1 && !STOP.has(t) && A.PL().some(p => p.on && (p.f || '').includes(t))) return [t, p => menu(p).includes(t)]; return null; };
+/* 글을 읽어 {hard: 꼭 맞아야 하는 것, soft: 점수, need: 확인해 줄 시설, tags: 알아들은 말}을 돌려준다. */
+function hear(text) {
+  let t = ' ' + String(text || '').replace(/[!?~"'“”‘’]/g, ' ').replace(/\s+/g, ' ').trim() + ' '; const o = {hard: [], soft: [], need: [], tags: [], cafe: false, where: null}, tag = (n, k, r = 5) => { if (n && !o.tags.some(x => x[0] == n)) o.tags.push([n, k || '', r]); };
+  /* 싫은 것부터 뺀다: "회 말고", "아이가 매운 걸 못 먹어", "어제 고기 먹었어" */
+  for (const re of [new RegExp(`((?:[가-힣A-Za-z]+ )?[가-힣A-Za-z]+?)(?:이)?(?: ?(?:걸|거|것|건|게|종류|음식|쪽))?(?:은|는|이|가|을|를|도|만)? ?${NO}[가-힣]*`), /(?:어제|아까|점심에|아침에)\s?([가-힣]+?)(?:을|를|도)? ?먹었[가-힣]*/]) for (let i = 0; i < 4; i++) { const m = t.match(re); if (!m) break; const ws = m[1].trim().split(' '); let g = null, used = ''; for (let j = ws.length - 1; j >= 0 && !g; j--) { g = about(ws[j]); used = ws.slice(j).join(' '); } if (!g || /술/.test(ws[ws.length - 1]) && re.source.includes('어제')) { t = t.replace(m[0], m[0].replace(/먹|싫|말|빼|제|별|안|못|질|물|지|아닌|피/, '·')); continue; } o.hard.push({n: g[0] + ' 빼고', f: p => !g[1](p), no: 1}); tag(g[0] + ' 빼고', 'no', 9); const k = m.index + m[0].indexOf(used); t = t.slice(0, k) + ' ' + t.slice(m.index + m[0].length); }
+  /* 고른 사람 */
+  const CH = A.CH(), NICK = {백종원: ['bjw', 'b3'], 성시경: ['ssk'], 허영만: ['bb'], 전현무: ['jhm'], 풍자: ['ttg'], 최자: ['cj'], 미슐랭: ['mic'], 미쉐린: ['mic'], 삼대천왕: ['b3'], 홍재: ['jh']}, NM = new Map(); for (const c in CH) if (c != 'jh') for (const n of [CH[c].n, A.nick(c)]) if (sq(n).length > 1) NM.set(sq(n), [c]); for (const n in NICK) { const L = NICK[n].filter(c => CH[c]); if (L.length) NM.set(n, L); }
+  const by = []; for (const n of [...NM.keys()].sort((a, b) => b.length - a.length)) { const r = new RegExp([...n].map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s?') + '(?:이|가|의|도|네)?', 'i'); if (r.test(t)) { by.push([n, NM.get(n)]); t = t.replace(r, ' '); } }
+  if (by.length) { const n = by.map(([k, L]) => L.length > 1 ? k : L[0] == 'jh' ? '홍재' : L[0] == 'mic' ? '미쉐린' : A.nick(L[0])).join(', '); o.hard.push({n: n + ' 픽', f: p => by.every(([, L]) => L.some(c => A.has(p, c)))}); tag(n + ' 픽', '', 1); }
+  /* 값: "만 원 이하", "2만원 안쪽", "싸게", "비싸도" */
+  let m = t.match(/(?:(\d+(?:\.\d+)?)|(한|두|세|네|다섯|십|이|삼))? ?만 ?(\d천)? ?원?(?:짜리)? ?(이하|안쪽|안으로|안에서|이내|미만|까지|정도|대|선|넘|이상)?/); if (m && /만/.test(m[0]) && (m[1] || m[2] || /만 ?원/.test(m[0]))) { const n = +(m[1] || {한: 1, 두: 2, 이: 2, 세: 3, 삼: 3, 네: 4, 다섯: 5, 십: 10}[m[2]] || 1), up = /넘|이상/.test(m[4] || ''), lv = up ? n >= 5 ? 3 : 2 : n <= 1.5 ? 1 : n < 5 ? 2 : 3; const nm = up ? '값 있는 집' : ['', '부담 없는 값', '보통 값', '넉넉한 값'][lv]; o.won = 1; o.hard.push({n: nm, f: p => p.pr && (up ? p.pr >= lv : p.pr <= lv)}); tag(nm, '', 7); t = t.replace(m[0], ' '); }
+  else if (m = t.match(/싸게|싼 ?[가-힣]*|저렴[가-힣]*|가성비[가-힣]*|부담 ?없[가-힣]*|돈 ?없[가-힣]*|주머니/)) { o.won = 1; o.hard.push({n: '부담 없는 값', f: p => p.pr == 1}); tag('부담 없는 값', '', 7); t = t.replace(m[0], ' '); } else if (m = t.match(/비싸도|비싼[가-힣]*|고급[가-힣]*|제대로|좋은 ?(?:데|곳)|플렉스/)) { o.soft.push(p => p.pr == 3 ? 3 : p.pr == 1 ? -3 : 0); tag('좋은 데', '', 7); t = t.replace(m[0], ' '); }
+  /* 몇 명 */
+  if (m = t.match(/(\d+) ?(?:명|인(?=$|[\s,.분])|사람)|(두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무) ?(?:명|사람)|(둘이|셋이|넷이|다섯이|여섯이|일곱이|여덟이)서?/)) { const n = +m[1] || {둘이: 2, 셋이: 3, 넷이: 4, 다섯이: 5, 여섯이: 6, 일곱이: 7, 여덟이: 8, 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8, 아홉: 9, 열: 10, 스무: 20}[m[2] || m[3]]; tag(n + '명', '', 3); if (n > 4) { o.need.push('room'); o.soft.push(p => K('고기', '해산물', '중식', '한식')(p) ? 1 : K('분식')(p) ? -2 : 0); } t = t.replace(m[0], ' '); }
+  for (const [r, k, n] of NEED) if (r.test(t)) { o.need.push(k); o.must = [...(o.must || []), k]; tag(n, '', 8); t = t.replace(r, ' '); }
+  /* 음식 이름과 기분을 사람보다 먼저 지워 "회식"이 "회"로, "아이스"가 "아이"로 읽히지 않게 순서를 둔다. */
+  for (const [r, n, f, need] of WHO) { const m = t.match(r); if (m) { o.soft.push(f); tag(n, '', 2); for (const k of need || []) if (!o.need.includes(k)) o.need.push(k); t = t.replace(m[0], ' '); if (n == '여럿이') t = t.replace(/회식/g, ' '); } }
+  for (const [r, n, f, need] of MOOD) { const m = t.match(r); if (m) { o.soft.push(f); tag(n); for (const k of need || []) if (!o.need.includes(k)) o.need.push(k); t = t.replace(new RegExp('(?:' + r.source + ')[가-힣]*', 'g'), ' '); if (n == '해장') t = t.replace(/술(?:을|도|좀)? ?(?:많이 ?)?(?:마[셨셔시]|먹)[가-힣]*/, ' '); } }
+  /* 어디서: 동네, 구, 도시. 남은 낱말을 하나씩 본다. 숟가락이 닿지 않는 낱말은 메뉴 이름인지 본다. */
+  const foods = []; for (const w0 of t.split(/[\s,.·]+/).filter(Boolean)) { const c = [w0, trim(w0), trim(trim(w0))].filter((x, i, a) => x.length > 1 && a.indexOf(x) == i && !STOP.has(x)); if (!c.length) continue; if (!o.where) { const s = c.find(x => x != '고기' /* 용인 고기동이 아니라 먹는 고기 */ && A.spot(x)); if (s) { o.where = {n: s, f: A.spot(s)}; tag(s, 'at', 0); t = t.replace(w0, ' '); continue; } }
+    const c2 = [...c, ...c.filter(x => /.집$/.test(x) && x.length > 2).map(x => x.slice(0, -1))]; if (FOOD.some(([r, , f]) => f && c2.some(x => { const m = x.match(r); return m && m[0].trim().length >= x.length - (/집$/.test(x) ? 1 : 0); }))) continue; const s = c2.find(x => x.length > 1 && !STOP.has(x) && A.PL().some(p => p.on && (p.f || '').includes(x))); if (s) { foods.push([s, p => menu(p).includes(s)]); t = t.replace(w0, ' '); } }
+  for (const [r, n, f] of FOOD) { const m = t.match(r); if (m && f) { foods.push([n, f]); if (n == '디저트' || n == '빵') o.cafe = true; t = t.replace(m[0], ' '); } }
+  if (foods.length) { o.hard.push({n: foods.map(f => f[0]).join(' 또는 '), f: p => foods.some(f => f[1](p)), food: 1}); foods.forEach(f => tag(f[0], '', 6)); }
+  o.tags.sort((a, b) => a[2] - b[2]); return o; }
+/* 알아들은 말에 맞는 집을 점수대로 늘어놓는다. 꼭 맞는 집이 없으면 가까운 동네로 넓히고, 그다음 시설, 값, 사람, 음식 순으로 푼다. 무엇을 풀었는지는 off로 알려 준다. */
+function match(o, base) {
+  const eat = p => o.cafe || p.k != '빵·카페' || o.hard.some(h => h.food), H = [...o.hard, ...(o.must || []).map(k => ({n: A.NEED[k][0], f: p => p.nf && A.NEED[k][1](p), must: 1}))], off = [], at = o.where, all = A.PL().filter(p => p.on && eat(p)), B = at ? all : base.filter(eat), kind = h => h.no ? 'no' : h.must ? 'must' : h.food ? 'food' : / 픽$/.test(h.n) ? 'who' : 'won';
+  let mid = null; const near = r => { if (!mid) { const L = all.filter(at.f), m = k => L.map(p => p[k]).sort((a, b) => a - b)[L.length >> 1]; mid = L.length ? [m('x'), m('y')] : [1e9, 1e9]; } return p => Math.hypot(p.x - mid[0], p.y - mid[1]) < r; };
+  const go = (cut, r) => (at && r != 'any' ? r ? all.filter(p => at.f(p) || near(r)(p)) : all.filter(at.f) : r ? all : B).filter(p => H.every(h => cut.includes(kind(h)) || h.f(p)));
+  const TRY = [[[], 0], ...(at ? [[[], 2], [[], 4]] : []), [['must'], 0], ...(at ? [[['must'], 4]] : []), [['must', 'won'], 0], ...(at ? [[['must', 'won'], 8]] : [[['must', 'won'], 'any']]), [['must', 'won', 'who'], at ? 8 : 0], [['must', 'won', 'food'], 0], [['must', 'won', 'who', 'food'], 0], [['must', 'won', 'who', 'food', 'no'], 'any']]; let R = [];
+  for (const [cut, r] of TRY) if ((R = go(cut, r)).length) { for (const h of H) if (cut.includes(kind(h)) && !(R.length && R.every(h.f))) off.push(h); if (r) off.push({n: at ? at.n : '', near: r == 'any' ? '전국' : '가까운 동네'}); break; }
+  const S = R.map(p => { const n = A.now(p); return [p, o.soft.reduce((s, f) => s + f(p), 0) + Math.min(p.sp.length, 4) * .7 + p.inf * .3 + (p.jh ? .3 : 0) + (p.nf ? .3 : 0) + (n ? n[0] == 'open' ? 1.5 : -5 : 0) + o.need.reduce((s, k) => s + (p.nf && k != 'open' && A.NEED[k][1](p) ? 1.6 : 0), 0) - (mem.p.indexOf(p.id) > -1 ? 2 : 0)]; }).sort((a, b) => b[1] - a[1]), top = S.length ? S[0][1] : 0, good = S.filter(s => s[1] > top - 4 && (!o.soft.length || s[1] > -1));
+  const O = (good.length > 2 ? good : S).slice(0, 40).map(s => [s[0], s[1] + -Math.log(-Math.log(Math.random() * .998 + .001)) * .8]).sort((a, b) => b[1] - a[1]).map(s => s[0]); return {P: O.slice(0, 30), count: o.soft.length ? Math.max(good.length, Math.min(3, S.length)) : S.length, off}; }
+/* 이 집에서 확인된 것과 확인하지 못한 것 */
+const tell = (o, p) => { const ok = [], no = []; for (const k of new Set(o.need)) { const n = {park: '주차', room: '룸', chair: '유아의자', cork: '콜키지', book: '예약', open: '영업시간'}[k]; (k == 'open' ? A.now(p) : p.nf && A.NEED[k][1](p)) ? k != 'open' && ok.push(n) : (o.must || []).includes(k) && no.push(n); } return [ok.length ? `${ok.join(', ')} 확인됨.` : '', no.length ? `${A.josa(no.join(', '), '은', '는')} 확인된 자료가 없으니 전화로 물어보세요.` : '', o.won ? '가격대는 음식 종류를 보고 정한 추정치입니다.' : ''].filter(Boolean).join(' '); };
+const SAY = ['부모님 모시고 조용한 데', '비 오는데 뜨끈한 국물', '아이랑 가는데 매운 건 못 먹어', '어제 술 마셔서 해장', '둘이서 2만 원 안쪽', '쯔양이 간 고깃집', '회식인데 룸 있는 데', '고기 말고 가볍게', '소개팅에 파스타', '혼자 빨리 먹을 국수', '스트레스 받아서 매운 거', '용산에서 오래된 집', '친구랑 소주 한잔', '대접할 자리, 비싸도 좋아'];
+return {roll, saw, hear, match, tell, SAY};
+};
