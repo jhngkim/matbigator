@@ -1,4 +1,4 @@
-# 홍재의 맛비게이터
+# 홍맛
 
 믿는 사람들이 고른 맛집 지도. https://jhngkim.github.io/matbigator/
 

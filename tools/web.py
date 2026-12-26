@@ -7,14 +7,14 @@ URL = 'https://jhngkim.github.io/matbigator/'
 FILES = ['index.html', 'thumb.png', 'dong.json', 'feed.json', 'visits.json', 'street.json'] + [
     n + '.js' for n in 'app art data food golf guide info korea land peak pick picks place rail road water'.split()]
 HEAD = f'''<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?v=2">
-<link rel="apple-touch-icon" href="icon-192.png?v=2">
+<link rel="icon" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icon-192.png?v=3">
 <meta name="theme-color" content="#b3dbe6">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{URL}">
-<meta property="og:title" content="홍재의 맛비게이터 (베타)">
+<meta property="og:title" content="홍맛 (베타)">
 <meta property="og:description" content="인플루언서도 TV도 미쉐린도 고른 집만 모았어요. 열고 5초면 갈 곳이 정해집니다">
-<meta property="og:image" content="{URL}thumb.png">
+<meta property="og:image" content="{URL}thumb.png?v=3">
 '''
 
 
