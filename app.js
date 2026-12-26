@@ -414,7 +414,7 @@ $('pile').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) retur
 for (const [i, f] of [['zi', 1.7], ['zo', 1 / 1.7]]) $(i).onclick = () => { const a = fl && to ? to : v; fly(a.x, a.y, a.s * f, 240); }; /* 잇달아 누르면 가려던 크기에서 이어서 */ $('zf').onclick = () => fit();
 
 /* ───────── 화면 ───────── */
-const pic = (p, z) => ART.svg(ART.dish(p.i, p.sp.map(c => TIER(CH[c]))), z), ICON = '-46 -46 92 92', where = p => (p.ct + ' ' + p.a).trim(), vague = p => p.ex || p.loc ? '' : !p.a ? '위치 (추정치)' : /구$/.test(p.a) ? '위치 (추정치, 구까지만 확인)' : p.fake ? '' : '위치 (추정치)', KO = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟'], spoonIc = t => `<svg width="13" height="25" viewBox="-14 -52 28 54" aria-hidden="true">${ART.spoon(t, 0)}</svg>`;
+const pic = (p, z) => ART.svg(ART.dish(p.i, p.sp.map(c => TIER(CH[c]))), z), ICON = '-46 -46 92 92', where = p => (p.ct + ' ' + p.a).trim(), vague = p => p.ex || p.loc ? '' : /\d/.test(p.ad || '') ? '지도 핀 (추정치)' : !p.a ? '위치 (추정치)' : /구$/.test(p.a) ? '위치 (추정치, 구까지만 확인)' : p.fake ? '' : '위치 (추정치)', KO = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟'], spoonIc = t => `<svg width="13" height="25" viewBox="-14 -52 28 54" aria-hidden="true">${ART.spoon(t, 0)}</svg>`;
 /* 우측 위의 마지막 업데이트 시점. judge.js가 visits.json 맨 앞에 적는 시각(t: 'up')과 feed.json의 날짜 가운데 늦은 쪽을 쓴다. */
 function stamp() { const at = [...visits, ...feed].filter(r => r && r.t == 'up' && /^\d{4}-\d\d-\d\d/.test(r.at || '')).map(r => r.at).sort().pop(), e = $('upd'); if (!at) return; const [, m, d, h] = at.match(/^\d{4}-(\d\d)-(\d\d)(?:T(\d\d:\d\d))?/); e.dateTime = at; e.textContent = `${+m}월 ${+d}일${h ? ' ' + h : ''} 업데이트`; e.hidden = false; }
 const day = d => { const [y, m, n] = d.split('-').map(Number); return `${y}년 ${m}월${n ? ` ${n}일` : ''}`; };
