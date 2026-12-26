@@ -12,7 +12,7 @@ HEAD = f'''<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#b3dbe6">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{URL}">
-<meta property="og:title" content="홍맛 (베타)">
+<meta property="og:title" content="홍재의 맛비게이터 (베타)">
 <meta property="og:description" content="인플루언서도 TV도 미쉐린도 고른 집만 모았어요. 열고 5초면 갈 곳이 정해집니다">
 <meta property="og:image" content="{URL}thumb.png?v=3">
 '''
