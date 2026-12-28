@@ -1,6 +1,6 @@
 /* 아무거나 추천(roll)과 말로 찾기(hear). app.js가 PICK(A)로 불러 쓴다. 서버도 인공지능 모델도 쓰지 않고 이 화면 안에서만 돈다.
    roll: 재홍 님(2026-12-24) "고르는 것 자체가 귀찮은 사람이 있으니 아주 쉽게 아무거나 추천받게, 매번 같은 로직이면 시시하다". 누르면 바로 한 집을 보여 준다. 고르는 기준(RECIPE)만 매번 바꾸고, 최근에 쓴 기준과 집은 피한다. 룰렛·주사위 같은 게임은 넣지 않는다("앱이 후져진다"고 했다).
-   hear: "누구랑 갈 건데, 뭐 먹고 싶은데"를 낱말 규칙으로 알아듣는다. 새 표현은 WHO, MOOD에 한 줄 더하면 된다. 틀리면 안 되는 것(주차, 노포, 조용함, 전망, 캐치테이블)은 확인된 집에서만 고르고(SURE), 없으면 없다고 말한다.
+   hear: "누구랑 갈 건데, 뭐 먹고 싶은데"를 낱말 규칙으로 알아듣는다. 새 표현은 WHO, MOOD에 한 줄 더하면 된다. 틀리면 안 되는 것(주차, 노포, 전망, 캐치테이블)은 확인된 집에서만 고르고(SURE), 없으면 없다고 말한다.
    tips: '이렇게 말해 보세요'에 뜨는 예시. 지금 자료에서 만들고, 실제로 맞는 집이 셋 이상 나오는 말만 보여 준다. 자료나 기능이 바뀌면 여기 후보(TRYS)도 함께 고친다(재홍 님, 2026-12-26). */
 const PICK = A => {
 const sq = s => String(s || '').toLowerCase().replace(/\s/g, ''), menu = p => (p.f || '') + ' ' + p.n, rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -67,12 +67,13 @@ const MOOD = [
   [/점심/, '점심', p => p.gp < 3 ? .5 : -.5], [/밤에|야식|새벽|늦은|늦게/, '늦은 시간', p => p.kd.includes('drink') || K('국밥·탕')(p) ? 2 : 0], [/아침/, '아침', p => HANG(p) || K('국밥·탕')(p) ? 3 : 0]];
 const FOOD = [[/고깃집|고기집|고기|육류/, '고기', K('고기')], [/회식/, '', null], [/횟집|생선회|회(?=$|[\s,.]|나|랑|가|는|를|도|에|먹|말)/, '회', p => /회(?!관|동|현)/.test(p.f || '') && !/육회|회관/.test(p.f || '')], [/해산물|해물|수산/, '해산물', SEA], [/중국집|중식|중국 ?음식|중화/, '중식', K('중식')], [/일식|일본 ?음식/, '일식', K('일식')], [/스시|초밥/, '초밥', RE(/스시|초밥|오마카세/)], [/양식|이탈리안|레스토랑/, '양식', K('양식', '다이닝')], [/파스타|스파게티/, '파스타', p => /파스타|스파게티|이탈리안|라구|라자냐|뇨끼/.test(menu(p))], [/한식|집밥|백반|(?:^|[\s,])밥집/, '한식', K('한식')], [/분식/, '분식', K('분식')], [/동남아|베트남|태국|인도 ?음식|아시안/, '아시안', K('아시안')], [/국밥/, '국밥', p => p.k == '국밥·탕' || /국밥/.test(menu(p))], [/면 ?요리|면류|국수류|면 ?종류|면(?=$|[\s,.])/, '면', K('면·만두')], [/코스|파인다이닝|오마카세/, '코스', p => p.k == '다이닝' || /코스|오마카세/.test(menu(p))], [/치킨|통닭/, '치킨', RE(/치킨|통닭|닭강정/)], [/빵집?|베이커리/, '빵', RE(/빵|크루아상|도넛|베이글|식빵|소금빵|베이커리|꽈배기|케이크/)], [/술집|한잔|한 ?잔|술(?! ?마셨| ?먹었| ?깨)|소주|맥주|와인|막걸리|안주/, '술 한잔', p => p.kd.includes('drink')], [/카페|커피|디저트|케이크|달달|단 ?거|빙수/, '디저트', p => p.k == '빵·카페']];
 /* 확인된 집에서만 고르는 것: [말, 열쇠, 이름표, 맞는 집]. 맞는 집을 비워 두면 app.js의 NEED를 쓴다. 자리는 조사로 확인한 값(am)만 본다. */
-const SURE = [[/캐치 ?테이블/, 'cu', '캐치테이블 예약', p => p.nf && p.nf.cu], [/주차|차 ?가지|차로|차 ?끌|발레/, 'park', '주차'], [/유아 ?의자|아기 ?의자/, 'chair', '유아의자'], [/예약/, 'book', '예약'], [/지금 ?(?:문|영업|열|하는)|문 ?연|영업 ?중|열려/, 'open', '지금 영업'],
+const SURE = [[/캐치 ?테이블/, 'cu', '캐치테이블 예약', p => p.nf && p.nf.cu], [/주차|차 ?가지|차로|차 ?끌|발레/, 'park', '주차'], [/유아 ?의자|아기 ?의자/, 'chair', '유아의자'], [/예약/, 'book', '예약'],
   [/(?:함께|같이) ?고른|겹[쳐치친][가-힣]*|(?:여러|많은) ?(?:명|사람|곳|채널)[들이에서]* ?(?:다 ?)?(?:고른|추천|간|다녀)[가-힣]*/, 'many', '함께 고른 집', p => A.many(p)],
-  [/노포|오래된|옛날|전통(?!주)|레트로|세월/, 'old', '오래된 집', p => p.mo.includes('old')], [/조용|시끄럽지|오붓|아늑/, 'quiet', '조용한 자리', p => has1(p, '조용함')], [/전망|경치|뷰 ?(?:가|좋|맛집)/, 'view', '전망', p => has1(p, '전망')],
-  [/단체석|단체 ?(?:자리|손님|되|가능)/, 'group', '단체석', p => has1(p, '단체')], [/야외|테라스|루프탑/, 'out', '야외석', p => has1(p, '야외석')], [/넓은|널찍/, 'wide', '넓은 자리', p => has1(p, '넓음')], [/바 ?(?:자리|좌석)|카운터석/, 'bar', '바 좌석', p => has1(p, '바 좌석')], [/좌식/, 'floor', '좌식', p => has1(p, '좌식')]];
-/* 모으지 않는 것(재홍 님, 2026-12-26). 말로 물으면 전화로 물어보라고 알려 준다 */
-const ASK = [[/룸|개별 ?실|방 ?있|방이|독립된/, '룸'], [/콜키지|와인 ?(?:을 ?)?(?:가져|들고)/, '콜키지']];
+  [/노포|오래된|옛날|전통(?!주)|레트로|세월/, 'old', '오래된 집', p => p.mo.includes('old')], [/전망|경치|뷰 ?(?:가|좋|맛집)/, 'view', '전망', p => has1(p, '전망')],
+  [/야외|테라스|루프탑/, 'out', '야외석', p => has1(p, '야외석')], [/넓은|널찍/, 'wide', '넓은 자리', p => has1(p, '넓음')], [/바 ?(?:자리|좌석)|카운터석/, 'bar', '바 좌석', p => has1(p, '바 좌석')], [/좌식/, 'floor', '좌식', p => has1(p, '좌식')]];
+/* 모으지 않는 것(재홍 님, 2026-12-26과 12-28). 말로 물으면 전화로 물어보라고 알려 준다. OPEN: 영업시간이 확인된 집이 적어 고르는 조건으로는 쓰지 않는다. 확인된 집은 점수(match)에서 앞에 온다. */
+const OPEN = /지금 ?(?:문|영업|열|하는)|문 ?연|영업 ?중|열려/;
+const ASK = [[/룸|개별 ?실|방 ?있|방이|독립된/, '룸'], [/콜키지|와인 ?(?:을 ?)?(?:가져|들고)/, '콜키지'], [/조용|시끄럽지|오붓|아늑/, '조용한 자리'], [/단체석|단체 ?(?:자리|손님|되|가능)/, '단체석']];
 const need = k => { const s = SURE.find(s => s[1] == k); return [s[2], s[3] || (p => p.nf && A.NEED[k] && A.NEED[k][1](p))]; };
 const STOP = new Set('맛집 추천 가자 갈 간 건데 거 데 곳 집 근처 정도 같이 함께 먹고 싶어 싶은데 싶다 먹을 먹기 오늘 내일 저녁 점심 아침 우리 좀 뭐 뭔가 어디 어디서 있는 없는 좋은 괜찮은 맛있는 만한 하는 할 가는 갈만한 나온 다녀온 고른 추천한 알려줘 찾아줘 골라줘 해줘 줘 쪽 쪽으로 에서 이서 둘이 셋이 넷이 사람 명 원 만 안쪽 이하 이내 정식 요리 음식 메뉴 식당 가게 거기 여기 저기 그냥 진짜 아주 너무 되게 약간 조금 말고 빼고 하고 인데 이고 이랑 누구 누구랑 국물 날 날씨 기분 느낌 스타일 종류 하나 한곳 한군데 어때 어디가 갈까 먹지 먹을까 뭐먹지 자리 되는 돼 있으면 좋겠어 좋겠는데 좋겠다 먹으러 가고 모시고 데리고 주말 평일 이번 다음 아무거나 아무 갈건데 있어 없어 당겨 땡겨 유튜버 방송 치고 끝나고 들러 들를 골프 한 다 둘 되고 돼요 되나 있나 나오는 나왔던 갔던 간집'.split(' '));
 const trim = t => t.replace(/(에서는|에서|에게|한테|으로|까지|부터|근처|쪽|이랑|랑|하고|인데|이고|이나|은|는|이|가|을|를|도|의|에|나|과|와|로|만)$/, '');
@@ -82,7 +83,7 @@ const about = w => { w = w.trim(); if (!w) return null; for (const [r, n, f] of 
 function hear(text) {
   let t = ' ' + String(text || '').replace(/[!?~"'“”‘’]/g, ' ').replace(/\s+/g, ' ').trim() + ' '; const o = {hard: [], soft: [], need: [], tags: [], ask: [], cafe: false, where: null}, tag = (n, k, r = 5) => { if (n && !o.tags.some(x => x[0] == n)) o.tags.push([n, k || '', r]); };
   let m0; if (m0 = t.match(/(?:줄|웨이팅|대기)[을이은]? ?(?:안|덜|없|적)[가-힣 ]*?(?:서는|서도|는|이|은|고|게)(?=[\s,.])|(?:안|덜) ?기다[가-힣]*/)) { o.hard.push({n: '줄 서는 집 빼고', f: p => !has1(p, '줄섬'), no: 1}); o.line = 1; tag('줄 서는 집 빼고', 'no', 9); t = t.replace(m0[0], ' '); }
-  for (const [r, n] of ASK) if (r.test(t)) { o.ask.push(n); t = t.replace(r, ' '); }
+  for (const [r, n] of ASK) if (r.test(t)) { o.ask.push(n); t = t.replace(new RegExp('(?:' + r.source + ')[가-힣]*', 'g'), ' '); } if (OPEN.test(t)) { o.open = 1; t = t.replace(new RegExp('(?:' + OPEN.source + ')[가-힣]*', 'g'), ' '); }
   /* 싫은 것부터 뺀다: "회 말고", "아이가 매운 걸 못 먹어", "어제 고기 먹었어" */
   for (const re of [new RegExp(`((?:[가-힣A-Za-z]+ )?[가-힣A-Za-z]+?)(?:이)?(?: ?(?:걸|거|것|건|게|종류|음식|쪽))?(?:은|는|이|가|을|를|도|만)? ?${NO}[가-힣]*`), /(?:어제|아까|점심에|아침에)\s?([가-힣]+?)(?:을|를|도)? ?먹었[가-힣]*/]) for (let i = 0; i < 4; i++) { const m = t.match(re); if (!m) break; const ws = m[1].trim().split(' '); let g = null, used = ''; for (let j = ws.length - 1; j >= 0 && !g; j--) { g = about(ws[j]); used = ws.slice(j).join(' '); } if (!g || /술/.test(ws[ws.length - 1]) && re.source.includes('어제')) { t = t.replace(m[0], m[0].replace(/먹|싫|말|빼|제|별|안|못|질|물|지|아닌|피/, '·')); continue; } o.hard.push({n: g[0] + ' 빼고', f: p => !g[1](p), no: 1}); tag(g[0] + ' 빼고', 'no', 9); const k = m.index + m[0].indexOf(used); t = t.slice(0, k) + ' ' + t.slice(m.index + m[0].length); }
   /* 고른 사람 */
@@ -113,11 +114,11 @@ function match(o, base) {
   const go = (cut, r) => (at && r != 'any' ? r ? all.filter(p => at.f(p) || near(r)(p)) : all.filter(at.f) : r ? all : B).filter(p => H.every(h => cut.includes(kind(h)) || h.f(p)));
   const TRY = [[[], 0], ...(at ? [[[], 2], [[], 4]] : []), [['must'], 0], ...(at ? [[['must'], 4]] : []), [['must', 'won'], 0], ...(at ? [[['must', 'won'], 8]] : [[['must', 'won'], 'any']]), [['must', 'won', 'who'], at ? 8 : 0], [['must', 'won', 'food'], 0], [['must', 'won', 'who', 'food'], 0], [['must', 'won', 'who', 'food', 'no'], 'any']]; let R = [];
   for (const [cut, r] of TRY) if ((R = go(cut, r)).length) { for (const h of H) if (cut.includes(kind(h)) && !(R.length && R.every(h.f))) off.push(h); const here = at && r ? R.filter(at.f) : []; if (here.length) R = here; else if (r) off.push({n: at ? at.n : '', near: r == 'any' ? '전국' : '가까운 동네'}); break; }
-  const S = R.map(p => { const n = A.now(p); return [p, o.soft.reduce((s, f) => s + f(p), 0) + Math.min(p.sp.length, 4) * .7 + p.inf * .3 + (p.jh ? .3 : 0) + (p.nf ? .3 : 0) + (n ? n[0] == 'open' ? 1.5 : -5 : 0) + o.need.reduce((s, k) => s + (k != 'open' && need(k)[1](p) ? 1.6 : 0), 0) - (mem.p.indexOf(p.id) > -1 ? 2 : 0)]; }).sort((a, b) => b[1] - a[1]), top = S.length ? S[0][1] : 0, good = S.filter(s => s[1] > top - 4 && (!o.soft.length || s[1] > -1));
+  const S = R.map(p => { const n = A.now(p); return [p, o.soft.reduce((s, f) => s + f(p), 0) + Math.min(p.sp.length, 4) * .7 + p.inf * .3 + (p.jh ? .3 : 0) + (p.nf ? .3 : 0) + (n ? n[0] == 'open' ? 1.5 : -5 : 0) + o.need.reduce((s, k) => s + (need(k)[1](p) ? 1.6 : 0), 0) - (mem.p.indexOf(p.id) > -1 ? 2 : 0)]; }).sort((a, b) => b[1] - a[1]), top = S.length ? S[0][1] : 0, good = S.filter(s => s[1] > top - 4 && (!o.soft.length || s[1] > -1));
   const O = (good.length > 2 ? good : S).slice(0, 40).map(s => [s[0], s[1] + -Math.log(-Math.log(Math.random() * .998 + .001)) * .8]).sort((a, b) => b[1] - a[1]).map(s => s[0]); o.off = off.map(h => h.n); return {P: O.slice(0, 30), count: o.soft.length ? Math.max(good.length, Math.min(3, S.length)) : S.length, hit: o.soft.length ? good.length : S.length, off}; }
 /* 이 집에서 확인된 것과 확인하지 못한 것 */
-const note = o => [o.ask.length ? `${A.josa(o.ask.join(', '), '은', '는')} 자료를 모으지 않으니 가게에 전화로 물어보세요.` : '', o.far ? '아직 어디 계신지 모릅니다. 첫 화면의 ‘내 근처’에서 자리를 정하면 가까운 집부터 찾습니다.' : ''].filter(Boolean).join(' ');
-const tell = (o, p) => { const ok = [], no = []; for (const k of new Set(o.need)) { const [n, f] = need(k); if (k == 'many' || k == 'old' || (o.off || []).includes(n)) continue; (k == 'open' ? A.now(p) : f(p)) ? k != 'open' && ok.push(n) : (o.must || []).includes(k) && no.push(k == 'open' ? '영업시간' : n); } return [ok.length ? `${ok.join(', ')} 확인됨.` : '', no.length ? `${A.josa(no.join(', '), '은', '는')} 확인된 자료가 없으니 전화로 물어보세요.` : '', o.line ? '줄을 선다고 확인된 집만 뺐습니다.' : '', o.won ? '가격을 확인한 집에서만 골랐습니다.' : '', note(o)].filter(Boolean).join(' '); };
+const note = o => [o.ask.length ? `${A.josa(o.ask.join(', '), '은', '는')} 자료를 모으지 않으니 가게에 전화로 물어보세요.` : '', o.open ? '영업시간은 확인된 집이 적으니 가기 전에 전화로 물어보세요.' : '', o.far ? '아직 어디 계신지 모릅니다. 첫 화면의 ‘내 근처’에서 자리를 정하면 가까운 집부터 찾습니다.' : ''].filter(Boolean).join(' ');
+const tell = (o, p) => { const ok = [], no = []; for (const k of new Set(o.need)) { const [n, f] = need(k); if (k == 'many' || k == 'old' || (o.off || []).includes(n)) continue; f(p) ? ok.push(n) : (o.must || []).includes(k) && no.push(n); } return [ok.length ? `${ok.join(', ')} 확인됨.` : '', no.length ? `${A.josa(no.join(', '), '은', '는')} 확인된 자료가 없으니 전화로 물어보세요.` : '', o.line ? '줄을 선다고 확인된 집만 뺐습니다.' : '', o.won ? '가격을 확인한 집에서만 골랐습니다.' : '', note(o)].filter(Boolean).join(' '); };
 
 /* ───────── 이렇게 말해 보세요 ───────── */
 /* 예시를 글로 박아 두면 자료와 기능이 바뀔 때 어긋난다. 그래서 사람, 방송, 도시, 메뉴는 지금 켜진 집에서 뽑고, 후보마다 말로 찾기를 실제로 돌려 맞는 집이 셋 이상이고 아무것도 풀지 않은 말만 보여 준다. 느린 휴대폰에서 창이 멈칫하지 않게 하나씩 내놓는다. try1(글)은 app.js의 listen: {o, M}을 돌려준다. */
@@ -125,15 +126,15 @@ const WORD = {고기: '고깃집', '국밥·탕': '국밥집', '면·만두': '�
 const top = (L, f, min) => { const n = {}; for (const p of L) for (const k of [].concat(f(p))) if (k) n[k] = (n[k] || 0) + 1; return Object.keys(n).filter(k => n[k] >= min).sort((a, b) => n[b] - n[a]); };
 const mix = L => L.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 function trys() {
-  const on = A.PL().filter(p => p.on), CH = A.CH(), m = month(), h = hour(), dish = p => (p.f || '').split(/[·,]/).map(x => x.trim()).filter(x => x.length > 1 && x.length < 6), by = c => on.filter(p => p.sp.includes(c));
+  const on = A.PL().filter(p => p.on), CH = A.CH(), m = month(), dish = p => (p.f || '').split(/[·,]/).map(x => x.trim()).filter(x => x.length > 1 && x.length < 6), by = c => on.filter(p => p.sp.includes(c));
   const who = r => mix(top(on, p => p.sp, 40).filter(c => r.test(CH[c].k))), said = (c, w) => { const k = mix(top(by(c), p => WORD[p.k], 5).slice(0, 4))[0]; return k && w(A.nick(c), k); };
   const [a, b] = who(/^(yt|ig)$/), [tv] = who(/^tv$/), far = c => c != '서울', city = [...new Set([...mix(top(on.filter(A.here), p => p.ct, 12).filter(far).slice(0, 8)), ...mix(top(on, p => p.ct, 25).filter(far).slice(0, 12))])], menu1 = c => mix(top(on.filter(p => p.ct == c), dish, 4).slice(0, 3))[0], food = c => { const d = menu1(c); return d && `${c} ${d}`; };
   /* 앞에서부터 고른다. 한 묶음에서 하나만 나온다. 맨 앞 다섯은 이 앱만의 것: 겹쳐 고른 집, 고른 사람, 방송, 지역 */
   return [
     ['여러 사람이 고른 고깃집', '여러 사람이 고른 국밥집', '여러 사람이 고른 면 요리'], [a && said(a, (n, k) => `${A.josa(n, '이', '가')} 고른 ${k}`)], [food(city[0]), food(city[1])], [tv && said(tv, (n, k) => `${n}에 나온 ${k}`)], [A.me() && '내 근처 국밥', A.me() && '내 근처 고깃집'],
     [`${city[2]}에서 해장`, `${city[3]}에서 해장`, '어제 술 마셔서 해장'], m > 10 || m < 4 ? ['추운데 뜨끈한 국물', '비 오는데 뜨끈한 국물'] : m > 5 && m < 10 ? ['더운데 시원한 거'] : ['비 오는데 뜨끈한 국물'],
-    ['부모님 모시고 주차되는 데'], ['한 사람 2만 원 안쪽'], ['아이랑 가는데 매운 건 못 먹어'], ['캐치테이블로 예약되는 데'], h > 9 && h < 21 ? ['지금 문 연 국밥집', '지금 문 연 데'] : [], ['미쉐린에 나온 냉면', '미쉐린에 나온 국밥'], ['노포에서 소주 한잔'], ['황리단길에서 데이트', '성수동 데이트 파스타'],
-    [b && said(b, (n, k) => `${A.josa(n, '이', '가')} 고른 ${k}`)], ...mix([['조용한 한정식', '조용한 데'], ['전망 좋은 데'], ['단체석 있는 고깃집', '단체석 있는 데'], ['고기 말고 가볍게'], ['소개팅에 파스타'], ['혼자 빨리 먹을 국수'], ['스트레스 받아서 매운 거'], ['대접할 자리, 비싸도 좋아'], ['줄 안 서는 국밥집']])].map(g => g.filter(Boolean)); }
+    ['부모님 모시고 주차되는 데'], ['한 사람 2만 원 안쪽'], ['아이랑 가는데 매운 건 못 먹어'], ['캐치테이블로 예약되는 데'], ['미쉐린에 나온 냉면', '미쉐린에 나온 국밥'], ['노포에서 소주 한잔'], ['황리단길에서 데이트', '성수동 데이트 파스타'],
+    [b && said(b, (n, k) => `${A.josa(n, '이', '가')} 고른 ${k}`)], ...mix([['전망 좋은 데'], ['고기 말고 가볍게'], ['소개팅에 파스타'], ['혼자 빨리 먹을 국수'], ['스트레스 받아서 매운 거'], ['대접할 자리, 비싸도 좋아'], ['줄 안 서는 국밥집']])].map(g => g.filter(Boolean)); }
 const fit = (t, try1) => { const {o, M} = try1(t); return o.tags.length > 0 && !M.off.length && !note(o) && M.hit > 2; };
 function* tips(try1, max = 12) { let n = 0; for (const g of trys()) { const t = g.find(t => fit(t, try1)); if (t) n++; yield t || ''; if (n >= max) return; } }
 return {roll, saw, hear, match, tell, note, tips, trys, fit};
