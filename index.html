@@ -92,6 +92,8 @@ addEventListener('load', function () { setTimeout(liftSplash, 4000); }); })();
 .seg .no,#mood .no{opacity:.38}
 .zoom{position:absolute;z-index:2;right:14px;top:146px;display:grid;border-radius:23px;background:var(--panel);box-shadow:0 6px 22px -6px #1c2a1f44}
 .zoom button{width:46px;height:46px;padding:0;display:grid;place-items:center}
+/* 현위치 단추: 엄지가 닿는 오른쪽 아래. 소개가 뜨면 그 위로 비켜난다 */
+#loc{position:absolute;z-index:2;right:14px;bottom:22px;width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel);color:#2b7de9;box-shadow:0 6px 22px -6px #1c2a1f66}.ph #loc{right:9px;bottom:86px}.ph #app:has(#card:not([hidden])) #loc{bottom:110px}#app:has(#aimbar:not([hidden])) #loc{display:none}.ph #app:not(:has(#home.on,#who.on)) #tip{max-width:calc(100% - 128px)}
 /* 음식 그림 켜고 끄기 */
 #app .zoom #zp{height:50px;overflow:hidden;align-content:center;gap:1px;font-size:11.500px;font-weight:700;line-height:1.1;border-radius:0 0 19px 19px;box-shadow:0 -1px 0 var(--line)}#zp .sl{display:none}#zp[aria-pressed=false] .sl{display:inline}#zp[aria-pressed=false]{color:var(--sub);background:var(--soft)}
 /* 누른 집의 한 줄 소개. 누르면 그 집으로 들어간다. */
@@ -130,6 +132,7 @@ addEventListener('load', function () { setTimeout(liftSplash, 4000); }); })();
   </div>
   <div class="rail" id="rg" role="group" aria-label="지역 고르기"></div>
   <div class="zoom"><button id="zi" type="button" aria-label="확대"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></button><button id="zo" type="button" aria-label="축소"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"><path d="M4 10h12"/></svg></button><button id="zf" type="button" aria-label="결과가 다 보이게"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button><button id="zp" type="button" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-6 8.500V21H9v-1.500A9 9 0 0 1 3 11zM9 3.500v3.500M14 3.500v3.500"/><path class="sl" d="M4 3l16 18"/></svg>그림</button></div>
+  <button id="loc" type="button" aria-label="현위치로 가기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/><circle cx="12" cy="12" r="2.600" fill="currentColor" stroke="none"/></svg></button>
   <a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>지도 © OpenStreetMap</a>
   <time id="upd" hidden></time>
   <button id="toList" type="button"><svg width="21" height="21" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M8 6h11M8 11h11M8 16h11M3.500 6v.1M3.500 11v.1M3.500 16v.1"/></svg>목록</button>
@@ -408,6 +411,6 @@ details.more summary{list-style:none;cursor:pointer;font-weight:650;color:var(--
 <div id="city" inert></div>
 <script src="data.js?v=99f8cb2b2c"></script><script src="picks.js?v=22c7e42a04"></script><script src="guide.js?v=35e08b9a53"></script><script src="info.js?v=a17ff5d21e"></script><script src="korea.js?v=8e67b04a5d"></script><script src="land.js?v=703e3b2533"></script><script src="rail.js?v=042972952e"></script><script src="water.js?v=10334469be"></script><script src="road.js?v=a07ab229f6"></script><script src="peak.js?v=f677c3ca64"></script><script src="place.js?v=5cf94ce722"></script><script src="golf.js?v=7e8a11ba7d"></script>
 <script src="food.js?v=d2c3c43ada"></script><script src="art.js?v=d47a933777"></script><script src="scene.js?v=d74dbe572b"></script><script src="pick.js?v=16115296de"></script>
-<script src="app.js?v=ebae93880a"></script>
+<script src="app.js?v=571efeeee2"></script>
 </body>
 </html>
