@@ -187,7 +187,7 @@ const dia = n => n < 2 ? 64 : n < 3 ? 74 : n < 4 ? 82 : 90;
 /* 멀리서 보면 그림을 작고 성기게, 점은 옅고 작게 둔다. 동네로 들어갈수록 제 크기로 자란다(0 → 1). 아이폰처럼 지도가 낮게 보이는 화면에서는 한 단 더 줄인다. */
 const ramp = s => Math.max(0, Math.min(1, Math.log2(s / 15) / 3)), low = () => wide() ? 1 : Math.max(.9, Math.min(1, (ch - PEEK - TOP) / 430)), zoomK = s => (.64 + .3 * ramp(s)) * low();
 function sprite(key, t, z) { const id = key + t.join() + z; let s = sprites.get(id); if (!s) { s = {z, c: null}; sprites.set(id, s); toCanvas(ART.svg(ART.dish(key, t), Math.round(z * 3)), z, c => s.c = c, 1); } return s; }
-const spr = (p, k = 1) => sprite(p.i, p.sp.map(c => TIER(CH[c])), dia(p.sp.length) * k), csize = n => (n > 99 ? 56 : n > 9 ? 46 : 40) * low();
+const spr = (p, k = 1) => sprite(p.i, ART.few(p.sp.map(c => TIER(CH[c]))), dia(p.sp.length) * k), csize = n => (n > 99 ? 56 : n > 9 ? 46 : 40) * low();
 /* 숟가락이 많은 그릇부터 자리를 잡고, 자리가 없으면 점으로 남는다. 확대 단계마다 한 번만 계산해 둔다. */
 const HEAPS = 150; /* 이만큼 가까이 보면 가려진 집을 +N으로 알린다. 더 멀리서는 확대하면 저절로 나뉜다 */
 const heapOf = id => { for (const [k, U] of layout().heap) if (k == id || U.some(p => p.id == id)) return [U.o, ...U]; return null; };

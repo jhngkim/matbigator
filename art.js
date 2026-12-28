@@ -5,11 +5,13 @@ const ci = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="$
 const pa = (d, f, e = '') => `<path d="${d}" fill="${f}" ${e}/>`, ln = (d, c, w, e = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
 /* 숟가락 색 = 다녀간 사람의 급 */
 const METAL = {dia: ['#4fb3df', '#d8f5ff'], gold: ['#d79a14', '#ffe48c'], silver: ['#8996a3', '#f3f6f9'], ig: ['#d4327f', '#ffab6b'], wood: ['#9c6b3c', '#ddb381'], tv: ['#2c3a66', '#93a7e0'], me: ['#cbc5ba', '#e8e4dc'], guide: ['#b3202c', '#ff9f92'], cert: ['#8a5a2b', '#e9c48e']};
-const spoon = (t, a) => {const [d, l] = METAL[t]; return R(a, `<path d="M0 0V-34" stroke="#fff" stroke-width="7.400" stroke-linecap="round"/><ellipse cy="-39" rx="8" ry="10.400" fill="#fff"/><path d="M0 0V-34" stroke="${d}" stroke-width="4.400" stroke-linecap="round"/><ellipse cy="-39" rx="6.400" ry="8.800" fill="${d}"/><ellipse cx="-.700" cy="-39.600" rx="4" ry="6.200" fill="${l}"/>`)};
+const spoon = (t, a) => {const [d, l] = METAL[t]; return R(a, `<path d="M0 0V-34" stroke="#fff" stroke-width="5.100" stroke-linecap="round"/><ellipse cy="-39" rx="6.200" ry="9.200" fill="#fff"/><path d="M0 0V-34" stroke="${d}" stroke-width="2.500" stroke-linecap="round"/><ellipse cy="-39" rx="4.800" ry="7.800" fill="${d}"/><ellipse cx="-.600" cy="-39.600" rx="2.900" ry="5.500" fill="${l}"/>`)};
 /* 음식이 앞에 서고, 다녀간 사람 수만큼 숟가락이 뒤에서 부채처럼 펴진다. 흰 테두리는 같은 그림을 흰 선으로 한 번 더 깐 것이다. */
-const FAN = [[], [38], [-38, 38], [-46, 0, 46], [-60, -21, 21, 60], [-70, -35, 0, 35, 70]], fan = n => FAN[n] || Array.from({length: n}, (_, i) => -78 + 156 * i / (n - 1));
+/* 숟가락은 많아도 다섯 개만 꽂는다(재홍 님, 2026-12-28: 채널이 수백이 되어도 끝없이 늘지 않게). 다섯이면 '다섯 곳 이상'이고 정확한 수는 글자로 적는다. 색(급)이 겹치지 않는 것부터 고르고 원래 순서로 꽂는다. */
+const MOST = 5, few = t => { if (t.length <= MOST) return t; const i = t.map((_, k) => k), first = i.filter(k => t.indexOf(t[k]) == k), rest = i.filter(k => !first.includes(k)); return [...first, ...rest].slice(0, MOST).sort((a, b) => a - b).map(k => t[k]); };
+const FAN = [[], [38], [-38, 38], [-46, 0, 46], [-60, -21, 21, 60], [-70, -35, 0, 35, 70]], fan = n => FAN[n];
 const CSS = '.wo *{stroke:#fff!important;stroke-width:9px!important;stroke-linejoin:round;stroke-dasharray:none!important}.wo [fill=none]{stroke-width:14px!important}';
-const dish = (key, spoons = []) => {const f = FOOD.draw(key), k = spoons.length ? .92 : 1.22; return spoons.map((t, i) => `<g transform="translate(0 10)">${spoon(t, fan(spoons.length)[i])}</g>`).join('') + `<g transform="translate(0 ${spoons.length ? 14 : 0}) scale(${k})"><g class="wo">${f}</g>${f}</g>`};
+const dish = (key, all = []) => {const spoons = few(all), f = FOOD.draw(key), k = spoons.length ? .92 : 1.22; return spoons.map((t, i) => `<g transform="translate(0 10)">${spoon(t, fan(spoons.length)[i])}</g>`).join('') + `<g transform="translate(0 ${spoons.length ? 14 : 0}) scale(${k})"><g class="wo">${f}</g>${f}</g>`};
 const svg = (inner, z, vb = '-50 -50 100 100') => `<svg xmlns="http://www.w3.org/2000/svg" width="${z}" height="${z}" viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
 
 /* 상패·카메라·TV */
@@ -35,5 +37,5 @@ const badge = (t, z = 26) => t == 'tv' ? svg(tvIn('#a9d8f0', 'star'), z, '0 0 72
 const LAND = {tower: 'M19 44h6l-1.500-18h-3zM17.500 17h9l-1.500 7h-6zM20 17l1-6h2l1 6zM21.300 11h1.400L22 1z', lotte: 'M22 1C17 14 15 30 14.500 44h15C29 30 27 14 22 1zM22 1v43', hall: 'M6 44V27h32v17zM9 27C9 17 15 13 22 13s13 4 13 14zM12 31v11M18.500 31v11M25.500 31v11M32 31v11', gate: 'M4 44V32h36v12h-6v-5a3 3 0 0 0-6 0v5h-3v-6a3 3 0 0 0-6 0v6h-3v-5a3 3 0 0 0-6 0v5zM2 31c4-1 6-3 7-7h26c1 4 3 6 7 7zM10 23c3-1 5-3 6-6h12c1 3 3 5 6 6z', sixty: 'M14 44C14 28 16 14 19 6h6c3 8 5 22 5 38z'};
 const land = (k, a, b) => svg(`<path d="${LAND[k]}" fill="${a}" stroke="${b}" stroke-width="1.300" stroke-linejoin="round"/>`, 88, '0 0 44 46');
 const logo = z => svg(`<rect x="-50" y="-50" width="100" height="100" rx="24" fill="#b3dbe6"/><g transform="translate(0 3) scale(.92)">${dish('jjigae', ['silver', 'gold', 'dia', 'ig', 'tv'])}</g>`, z);
-return {dish, svg, spoon, avatar, badge, land, logo, DEFS, CSS, METAL};
+return {dish, few, svg, spoon, avatar, badge, land, logo, DEFS, CSS, METAL};
 })();
