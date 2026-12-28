@@ -5,7 +5,7 @@ from pathlib import Path
 
 URL = 'https://jhngkim.github.io/matbigator/'
 FILES = ['index.html', 'thumb.png', 'dong.json', 'feed.json', 'visits.json', 'street.json', 'name.json'] + [
-    n + '.js' for n in 'app art data food golf guide info korea land peak pick picks place rail road water'.split()]
+    n + '.js' for n in 'app art data food golf guide info korea land peak pick picks place rail road scene water'.split()]
 HEAD = f'''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=4">
 <link rel="apple-touch-icon" href="icon-apple.png?v=4">
