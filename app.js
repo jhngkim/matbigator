@@ -368,7 +368,7 @@ function draw() {
 }
 const find = id => PL.find(p => p.id === id) || fake.find(p => p.id === id);
 
-let anim = 0, fl = false; /* fl: 저절로 옮겨 가는 중 */ const calm = matchMedia('(prefers-reduced-motion:reduce)'), least = () => Math.max(.3, Math.min(cw / 300, (ch - (wide() ? 60 : LOW + TOP)) / 560) * .8), clampS = s => Math.min(460, Math.max(least(), s));
+let anim = 0, fl = false; /* fl: 저절로 옮겨 가는 중 */ const calm = matchMedia('(prefers-reduced-motion:reduce)'), least = () => Math.max(.3, Math.min(cw / 300, (ch - (wide() ? 60 : LOW + TOP)) / 560) * .8), MOST = 2000 /* 가장 가까이: 휴대폰 너비가 200m쯤. 한 골목에 붙은 집도 따로 보인다(재홍 님, 2026-12-28: 섬집이 +4에 묶여 어디인지 안 보였다) */, clampS = s => Math.min(MOST, Math.max(least(), s));
 function bound() { v.x = Math.max(-115, Math.min(435, v.x)); v.y = Math.max(-120, Math.min(490, v.y)); }
 function fly(x, y, s, ms = 420) { cancelAnimationFrame(anim); const a = {...v}, t0 = performance.now(); s = clampS(s); to = {x, y, s}; fl = !calm.matches; if (calm.matches) { v = {x, y, s}; return dirty(); }
   const step = t => { const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - (1 - k) ** 3; v.s = a.s * (s / a.s) ** e; v.x = a.x + (x - a.x) * e; v.y = a.y + (y - a.y) * e; dirty(); if (k < 1) anim = requestAnimationFrame(step); else fl = false; }; anim = requestAnimationFrame(step); }
