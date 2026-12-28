@@ -3,7 +3,7 @@
 set -euo pipefail
 src=$(realpath "$1")
 cd "$(dirname "$0")/.."
-git pull -q --rebase origin main
+git pull -q --rebase --autostash origin main
 python3 tools/web.py "$src"
 git add -A
 if git diff --cached --quiet; then echo "바뀐 것이 없습니다"; exit 0; fi

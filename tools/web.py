@@ -21,7 +21,7 @@ HEAD = f'''<link rel="manifest" href="manifest.webmanifest">
 
 def main(src):
     root = Path(__file__).resolve().parent.parent
-    names = FILES + sorted('street/' + p.name for p in (src / 'street').glob('*_*.json'))
+    names = FILES + sorted(f'{d}/{p.name}' for d in ('street', 'alley') for p in (src / d).glob('*.json'))
     for name in names:
         if not (src / name).is_file():
             continue
