@@ -23,10 +23,11 @@ HEAD = f'''<link rel="manifest" href="manifest.webmanifest">
 def main(src):
     root = Path(__file__).resolve().parent.parent
     names = FILES + sorted(f'{d}/{p.name}' for d in ('street', 'alley') for p in (src / d).glob('*.json'))
+    names += sorted(str(p.relative_to(src)) for p in (src / 'japan').rglob('*') if p.suffix in ('.js', '.json'))  # 일본 지도
     for name in names:
         if not (src / name).is_file():
             continue
-        (root / name).parent.mkdir(exist_ok=True)
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
         if name == 'index.html':
             page = (src / name).read_text('utf8')
             assert page.count('</title>\n') == 1, 'index.html의 제목 줄이 달라졌습니다'
