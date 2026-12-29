@@ -93,6 +93,7 @@ addEventListener('load', function () { setTimeout(liftSplash, 4000); }); })();
 #rg{position:absolute;z-index:2;top:86px;left:0;right:0;gap:7px;padding:2px 14px 10px}
 #rg button{flex:none;height:44px;border-radius:22px;padding:0 15px;font-size:15.5px;font-weight:650;background:var(--panel);box-shadow:0 4px 14px -5px #1c2a1f44}#rg button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 #rg button.here{box-shadow:inset 0 0 0 2px var(--btn),0 4px 14px -5px #1c2a1f44}
+#rg .in{display:flex;flex:none;border-radius:22px;background:var(--panel);box-shadow:0 4px 14px -5px #1c2a1f44}#rg .in button{background:none;box-shadow:none;padding:0 11px;font-weight:600}#rg .in .all{padding:0 15px;font-weight:750}#rg .in button[aria-pressed=true]{background:var(--btn);padding:0 15px}#rg .in button.here{box-shadow:inset 0 0 0 2px var(--btn)}#rg .up{font-weight:600;color:var(--sub)}#rg .up i{display:inline-block;width:7px;height:7px;margin:0 5px 1px 1px;vertical-align:middle;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg)}
 #rg small{font-size:.82em;font-weight:600;opacity:.62;margin-left:4px}
 .seg .no,#mood .no{opacity:.38}
 .zoom{position:absolute;z-index:2;right:14px;top:146px;display:grid;border-radius:23px;background:var(--panel);box-shadow:0 6px 22px -6px #1c2a1f44}
@@ -273,7 +274,7 @@ addEventListener('load', function () { setTimeout(liftSplash, 4000); }); })();
 :root #city{position:fixed;z-index:9;inset:0;background:#0007;display:flex;align-items:flex-end;visibility:hidden;opacity:0;transition:opacity .16s}:root #city.on{visibility:visible;opacity:1}
 .cB{width:100%;max-height:92%;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 20px;border-radius:26px 26px 0 0;background:var(--panel)}.cH{display:flex;align-items:center;justify-content:space-between}.cH h2{font-size:22px}.cH button{width:44px;padding:0;margin-right:-10px;display:grid;place-items:center}
 .cT{display:flex;gap:8px;margin-top:8px}.cT button{flex:1;height:48px;padding:0 8px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.cT svg{color:#2b7de9}
-.cB h3{font-size:15px;padding:16px 0 8px}.cG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cG button{height:48px;padding:0 14px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:space-between;font-size:15.500px;font-weight:700}.cG small{font-size:13.500px;font-weight:600;color:var(--sub)}.cG button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}.cG button[aria-pressed=true] small{color:inherit;opacity:.8}
+.cB h3{font-size:15px;padding:16px 0 8px}.cG .all{grid-column:1/-1}.cG{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cG button{height:48px;padding:0 14px;border-radius:16px;background:var(--soft);display:flex;align-items:center;justify-content:space-between;font-size:15.500px;font-weight:700}.cG small{font-size:13.500px;font-weight:600;color:var(--sub)}.cG button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}.cG button[aria-pressed=true] small{color:inherit;opacity:.8}
 .cB p{display:flex;align-items:baseline;gap:8px;padding:10px 0;font-size:15.500px;font-weight:700;box-shadow:0 1px 0 var(--line)}.cB p small{flex:1;font-size:14px;font-weight:500;color:var(--sub)}.cB p em{font-style:normal;font-size:13px;color:var(--sub)}
 .ph #app:not(:has(#sheet.br)):not(:has(#vPlace:not([hidden]))) #tip{bottom:88px!important}
 /* 지도 아래: 접힌 목록의 머리. 손잡이(#toList)를 누르거나 판을 쓸어 올리면 목록이 나온다. */
@@ -387,7 +388,7 @@ details.more summary{list-style:none;cursor:pointer;font-weight:650;color:var(--
 </div>
 <style>
 .sm .bar{top:14px;left:10px;right:10px}.sm .find{height:44px;border-radius:22px;padding:0 3px 0 7px}.sm .find #logo svg{width:29px;height:29px}.sm .find>span:nth-of-type(2){padding:1px 0 1px 7px}.sm .find b{font-size:14px;line-height:1.15}.sm .find b small{font-size:11px}.sm .find input{height:17px}.sm .find input::placeholder{font-size:12.500px}.sm .find input:focus{height:20px}.sm .find input:focus::placeholder{font-size:15px}.sm .find button{width:38px}.sm .find button svg{width:19px;height:19px}
-.sm #rg{top:63px;gap:5px;padding:1px 10px 8px}.sm #rg button{height:31px;min-height:31px;border-radius:16px;padding:0 11px;font-size:13.500px;position:relative}.sm #rg button::after{content:'';position:absolute;inset:-4px -2px -7px}
+.sm #rg{top:63px;gap:5px;padding:1px 10px 8px}.sm #rg button{height:31px;min-height:31px;border-radius:16px;padding:0 11px;font-size:13.500px;position:relative}.sm #rg .in{border-radius:16px}.sm #rg .in button{padding:0 9px}.sm #rg .in .all,.sm #rg .in button[aria-pressed=true]{padding:0 12px}.sm #rg button::after{content:'';position:absolute;inset:-4px -2px -7px}
 .sm #net{top:101px;height:36px;min-height:36px;font-size:13px}
 .sm .zoom{top:101px;right:9px}.sm .zoom button{height:37px;min-height:37px;width:38px}.sm .zoom button svg{width:18px;height:18px}.sm .zoom button:nth-child(-n+2){display:none}.sm #toList{top:144px;right:9px;width:38px;height:44px;min-height:44px;font-size:11.500px;border-radius:19px}.sm #toList svg{width:18px;height:18px}
 .sm #sw{bottom:calc(var(--pk) + 6px);padding:3px}.sm #sw button{height:29px;min-height:29px;padding:0 10px;font-size:13px;position:relative}.sm #sw button::after{content:'';position:absolute;inset:-7px 0 -6px}.sm #sw b{font-size:12px}.sm #act,.sm #tip{bottom:calc(var(--pk) + 47px)}.sm #tip{font-size:12.500px;padding:4px 11px}.sm #act{height:30px;min-height:30px;font-size:13px}
@@ -456,6 +457,6 @@ details.more summary{list-style:none;cursor:pointer;font-weight:650;color:var(--
 <div id="city" inert></div>
 <script src="data.js?v=99f8cb2b2c"></script><script src="picks.js?v=22c7e42a04"></script><script src="guide.js?v=35e08b9a53"></script><script src="info.js?v=a17ff5d21e"></script><script src="korea.js?v=c939144190"></script><script src="land.js?v=703e3b2533"></script><script src="rail.js?v=042972952e"></script><script src="water.js?v=10334469be"></script><script src="road.js?v=a07ab229f6"></script><script src="peak.js?v=f677c3ca64"></script><script src="place.js?v=5cf94ce722"></script><script src="golf.js?v=7e8a11ba7d"></script>
 <script src="food.js?v=d2c3c43ada"></script><script src="art.js?v=d47a933777"></script><script src="scene.js?v=50124a4ead"></script><script src="pick.js?v=d11585eb1a"></script>
-<script src="app.js?v=cea4cb3f05"></script>
+<script src="app.js?v=842654caa4"></script>
 </body>
 </html>
