@@ -9,6 +9,7 @@ FILES = ['index.html', 'thumb.png', 'dong.json', 'feed.json', 'visits.json', 'st
 HEAD = f'''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=6">
 <link rel="apple-touch-icon" href="icon-apple.png?v=6">
+<script>if (/SamsungBrowser/.test(navigator.userAgent)) {{ document.querySelector('link[rel=manifest]').href = 'manifest-samsung.webmanifest'; document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(function (l) {{ l.href = 'icon-samsung-192.png?v=1'; }}); }}</script>
 <meta name="apple-mobile-web-app-title" content="입모아">
 <meta name="theme-color" content="#b3dbe6">
 <meta property="og:type" content="website">

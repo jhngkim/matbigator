@@ -6,6 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=6">
 <link rel="apple-touch-icon" href="icon-apple.png?v=6">
+<script>if (/SamsungBrowser/.test(navigator.userAgent)) { document.querySelector('link[rel=manifest]').href = 'manifest-samsung.webmanifest'; document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(function (l) { l.href = 'icon-samsung-192.png?v=1'; }); }</script>
 <meta name="apple-mobile-web-app-title" content="입모아">
 <meta name="theme-color" content="#b3dbe6">
 <meta property="og:type" content="website">
@@ -32,20 +33,21 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1
 </style>
 </head>
 <body>
-<!-- 여는 화면(재홍 님, 2026-12-28). 스크립트를 받는 동안 이 화면만 보이고, 홈이 다 그려지면 app.js의 lift가 걷는다. 그릇이 옆에서 굴러 들어와 숟가락 넷을 받아 쥐고, 기다리는 동안 음식을 받아먹는다. 움직임이 홈을 늦추지 않게 자리 잡고 한 번 웃는 데까지(1.4초)만 보장한다(재홍 님, 2026-12-29: 지금보다 아주 살짝 길게). 깔아 둔 앱에서는 안드로이드 시작 화면이 먼저 뜨는데 없앨 수 없으니, 그 아이콘(icon-splash.png)을 바탕과 같은 살구색으로만 채워 안 보이게 했다(재홍 님, 2026-12-29: 네모난 아이콘 화면은 아예 없앤다). 여기도 같은 살구색에서 시작해 하늘이 번진다(.app). manifest의 background_color, icon-splash.png, 여기 #ffc7a6 중 하나를 바꾸면 모두 바꾼다. 겹겹이 나눈 것은 스크립트를 읽느라 바쁜 폰에서도 끊기지 않게 하려는 것이다(transform과 opacity만 움직이고, 한 겹에 움직임을 하나씩만 건다. 둘을 걸면 바쁠 때 눈과 뚜껑이 어긋난다). 그림은 art.js의 mark와 word를 나눈 것이라, 캐릭터를 바꾸면 여기도 바꾼다(만드는 법: Library 점검/여는화면/spl.py). -->
+<!-- 여는 화면(재홍 님, 2026-12-28). 스크립트를 받는 동안 이 화면만 보이고, 홈이 다 그려지면 app.js의 lift가 걷는다. 그릇이 옆에서 굴러 들어와 숟가락 넷을 받아 쥐고, 기다리는 동안 음식을 받아먹는다. 움직임이 홈을 늦추지 않게 자리 잡고 한 번 웃는 데까지(1.4초)만 보장한다(재홍 님, 2026-12-29: 지금보다 아주 살짝 길게). 깔아 둔 앱에서는 안드로이드 시작 화면이 먼저 뜨는데 없앨 수 없으니, 그 아이콘(icon-splash.png)을 바탕과 같은 살구색으로만 채워 안 보이게 했다(재홍 님, 2026-12-29: 네모난 아이콘 화면은 아예 없앤다). 여기도 같은 살구색에서 시작해 하늘이 번진다(.app). 삼성 인터넷은 홈 화면 아이콘을 흰 테두리와 함께 시작 화면에 그대로 띄우므로, 따로 준 manifest-samsung.webmanifest(흰 바탕, 둥근 풍경 속 그릇, 빈 이름)의 작은 그림 자리에서 하늘이 퍼지고 그릇이 굴러 들어온다(.sam, 재홍 님, 2026-12-29). 깐 앱은 시작 화면이 0.3초쯤 옅어지며 걷히므로 굴러 오는 모습이 가리지 않게 0.25초 늦춘다(--d). manifest의 background_color, icon-splash.png, 여기 #ffc7a6 중 하나를 바꾸면 모두 바꾼다. 겹겹이 나눈 것은 스크립트를 읽느라 바쁜 폰에서도 끊기지 않게 하려는 것이다(transform과 opacity만 움직이고, 한 겹에 움직임을 하나씩만 건다. 둘을 걸면 바쁠 때 눈과 뚜껑이 어긋난다). 그림은 art.js의 mark와 word를 나눈 것이라, 캐릭터를 바꾸면 여기도 바꾼다(만드는 법: Library 점검/여는화면/spl.py). -->
 <style>
-#spl{--p:light-dark(#3fa9ee,#0f3a66);--q:light-dark(#8fd3f7,#236a96);--r:light-dark(#e2f6fb,#5aa3bf);--o:light-dark(#082238,#fff);position:fixed;z-index:99;inset:0;--c:-4vh;overflow:hidden;background:#ffc7a6;color:var(--o);transition:opacity .22s}
+#spl{--p:light-dark(#3fa9ee,#0f3a66);--q:light-dark(#8fd3f7,#236a96);--r:light-dark(#e2f6fb,#5aa3bf);--o:light-dark(#082238,#fff);position:fixed;z-index:99;inset:0;--c:-4vh;--d:0s;overflow:hidden;background:#ffc7a6;color:var(--o);transition:opacity .22s}
 #spl.p5{--p:light-dark(#ff9e8a,#4d2440);--q:light-dark(#ffc7a6,#8f4552);--r:light-dark(#ffe9cf,#d98a6b);--o:light-dark(#3a1420,#fff)}#spl.p15{--p:light-dark(#ff9f43,#6b3515);--q:light-dark(#ffc56e,#ab6527);--r:light-dark(#fff0c4,#dba04f);--o:light-dark(#3b1706,#fff)}#spl.p17{--p:#35235f;--q:#c8475c;--r:#ffb163;--o:#fff}#spl.p21{--p:#080d2b;--q:#1b2260;--r:#47408f;--o:#fff}
 #spl:before{content:'';position:absolute;inset:0;background:linear-gradient(var(--p),var(--q) 48%,var(--r))}#spl.app:before{animation:iSky .5s .2s ease-out backwards}#spl.off{opacity:0;pointer-events:none}
 .im{position:absolute;left:50%;top:calc(50% + var(--c));width:240px;height:240px;margin:-120px}#spl .wm{position:absolute;left:0;right:0;margin:auto;top:calc(50% + var(--c) + 118px)}.im div,.im svg,.im i{position:absolute;will-change:transform}.im div,.im div>svg{inset:0;width:100%;height:100%;overflow:visible}
-.im .in{transform-origin:50% 86%;animation:iIn .46s cubic-bezier(.2,.7,.3,1) backwards}.im .bo{transform-origin:50% 86%;animation:iLand .5s .34s ease-out}.im .bt{transform-origin:50% 86%;animation:iTada .34s .9s ease-out}.im .bc{transform-origin:50% 86%;animation:iChew 1.700s 1.450s infinite}
-.im .sh{left:22%;right:22%;top:83%;height:8%;border-radius:50%;background:radial-gradient(#16324f66,#16324f00 70%);animation:iSh .46s backwards}
-.im .li{animation:iLid0 .78s cubic-bezier(.3,0,.3,1) backwards}.im .lc{animation:iLid 1.700s 1.450s infinite}.im .ep{opacity:0;animation:iPose .54s .92s}.im .ew{animation:iPosE .54s .92s}.im .eh{opacity:0;animation:iHap 1.700s 1.450s infinite}.im .eo{animation:iEye 1.700s 1.450s infinite}
-.im .s{animation:iSp .36s cubic-bezier(.3,.6,.4,1.25) backwards}.im .s0,.im .s1{transform-origin:32.200% 64%;--x:-150px}.im .s2,.im .s3{transform-origin:67.800% 64%;--x:150px;--t:220deg}
-.im .s0{--y:-90px;animation-delay:.36s}.im .s2{--y:-90px;animation-delay:.42s}.im .s1{--y:-240px;animation-delay:.48s}.im .q1{transform-origin:32.200% 64%;animation:iFl 3.400s 3.150s infinite}.im .s3{--y:-240px;animation-delay:.54s}.im .q3{transform-origin:67.800% 64%;--k:14deg;animation:iFl 3.400s 1.450s infinite}
-.im .fx{left:50%;top:58%;width:0;height:0;opacity:0;--x:82px;animation:iFx 3.400s 1.450s infinite}.im .fy{animation:iFy 3.400s 1.450s infinite}.im .f2{--x:-82px}.im .f2,.im .f2 .fy{animation-delay:3.150s}.im .fy svg{left:-29px;top:-29px;width:58px;height:58px;overflow:visible}
-#spl .wm{animation:iWm .3s .5s ease-out backwards}
-@keyframes iSky{from{opacity:0}}@keyframes iPose{0%{opacity:0}1%,90%{opacity:1}to{opacity:0}}@keyframes iPosE{0%,90%{opacity:0}to{opacity:1}}@keyframes iTada{40%{transform:scale(1.050) translateY(-3px)}}
+.im .in{transform-origin:50% 86%;animation:iIn .46s calc(0s + var(--d)) cubic-bezier(.2,.7,.3,1) backwards}.im .bo{transform-origin:50% 86%;animation:iLand .5s calc(.34s + var(--d)) ease-out}.im .bt{transform-origin:50% 86%;animation:iTada .34s calc(.9s + var(--d)) ease-out}.im .bc{transform-origin:50% 86%;animation:iChew 1.700s calc(1.450s + var(--d)) infinite}
+.im .sh{left:22%;right:22%;top:83%;height:8%;border-radius:50%;background:radial-gradient(#16324f66,#16324f00 70%);animation:iSh .46s calc(0s + var(--d)) backwards}
+.im .li{animation:iLid0 .78s calc(0s + var(--d)) cubic-bezier(.3,0,.3,1) backwards}.im .lc{animation:iLid 1.700s calc(1.450s + var(--d)) infinite}.im .ep{opacity:0;animation:iPose .54s calc(.92s + var(--d))}.im .ew{animation:iPosE .54s calc(.92s + var(--d))}.im .eh{opacity:0;animation:iHap 1.700s calc(1.450s + var(--d)) infinite}.im .eo{animation:iEye 1.700s calc(1.450s + var(--d)) infinite}
+.im .s{animation:iSp .36s calc(0s + var(--d)) cubic-bezier(.3,.6,.4,1.25) backwards}.im .s0,.im .s1{transform-origin:32.200% 64%;--x:-150px}.im .s2,.im .s3{transform-origin:67.800% 64%;--x:150px;--t:220deg}
+.im .s0{--y:-90px;animation-delay:calc(.36s + var(--d))}.im .s2{--y:-90px;animation-delay:calc(.42s + var(--d))}.im .s1{--y:-240px;animation-delay:calc(.48s + var(--d))}.im .q1{transform-origin:32.200% 64%;animation:iFl 3.400s calc(3.150s + var(--d)) infinite}.im .s3{--y:-240px;animation-delay:calc(.54s + var(--d))}.im .q3{transform-origin:67.800% 64%;--k:14deg;animation:iFl 3.400s calc(1.450s + var(--d)) infinite}
+.im .fx{left:50%;top:58%;width:0;height:0;opacity:0;--x:82px;animation:iFx 3.400s calc(1.450s + var(--d)) infinite}.im .fy{animation:iFy 3.400s calc(1.450s + var(--d)) infinite}.im .f2{--x:-82px}.im .f2,.im .f2 .fy{animation-delay:calc(3.150s + var(--d))}.im .fy svg{left:-29px;top:-29px;width:58px;height:58px;overflow:visible}
+#spl.sam{background:#fff}#spl.sam:before{z-index:-1;animation:iSky .25s .2s ease-out backwards}#spl.sam:after{content:'';position:absolute;z-index:-2;left:50%;top:calc(50% - 16px);width:560px;height:560px;margin:-280px;border-radius:50%;background:var(--q);transform:scale(3);animation:iZoom .4s cubic-bezier(.5,0,.6,1) backwards}#spl.app,#spl.sam{--d:.25s}
+#spl .wm{animation:iWm .3s calc(.5s + var(--d)) ease-out backwards}
+@keyframes iZoom{from{transform:scale(.1)}}@keyframes iSky{from{opacity:0}}@keyframes iPose{0%{opacity:0}1%,90%{opacity:1}to{opacity:0}}@keyframes iPosE{0%,90%{opacity:0}to{opacity:1}}@keyframes iTada{40%{transform:scale(1.050) translateY(-3px)}}
 @keyframes iIn{from{transform:translateX(-78vw) rotate(-150deg)}}
 @keyframes iSh{from{transform:translateX(-78vw)}}
 @keyframes iLand{0%{transform:none}22%{transform:rotate(9deg) scale(1.040,.95)}50%{transform:rotate(-5deg) scale(.98,1.030)}76%{transform:rotate(2deg)}}
@@ -66,7 +68,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1
 var go = innerWidth >= 860 || location.hash; try { go = go || localStorage.getItem('matbi-at'); } catch (e) {}
 window.EARLY = {}; if (go) ['feed.json', 'visits.json', 'trust.json'].forEach(function (f) { (EARLY[f] = fetch(f, {cache: 'no-cache'})).catch(function () {}); });
 var t0 = performance.now(), MIN = 1400, tc = document.querySelector('meta[name=theme-color]'), bar = tc && tc.content;
-if (matchMedia('(display-mode:standalone)').matches) { s.classList.add('app'); if (tc) tc.content = '#ffc7a6'; }
+if (matchMedia('(display-mode:standalone)').matches) { var sam = /SamsungBrowser/.test(navigator.userAgent); s.classList.add(sam ? 'sam' : 'app'); MIN += 250; if (tc) tc.content = sam ? '#ffffff' : '#ffc7a6'; }
 window.liftSplash = function () { if (up) return; var w = MIN - (performance.now() - t0); if (w > 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) { setTimeout(liftSplash, w); return; } up = 1; if (tc) tc.content = bar; s.classList.add('off'); setTimeout(function () { s.remove(); }, 260); };
 /* 무엇이 잘못되어도 여는 화면에 갇히지 않게 한다. */
 addEventListener('load', function () { setTimeout(liftSplash, 4000); }); })();
