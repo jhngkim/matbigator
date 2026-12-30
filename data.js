@@ -41,7 +41,7 @@ const SRC = {
 /* 먹을텐데 원본 영상. 공식 재생목록 제목에서 동네와 식당 이름을 직접 확인한 회차다. */
 const YT = {황평집닭곰탕: 'De6AAPkpYzA', 굴예찬: 'uJNmfZnVw8Q', 산수갑산: 'uhyzFcLB8lI', 홍박사생고기: 'LPWSoypmsD4', '핏제리아오 본점': 'K7pq2n6ABb0', 오두리할매셋째딸연탄쭈꾸미: 'kX4ZBtthf4g', '양미옥 남대문점': '_9gvfDueofc', 폴스다이너: '0r19H2CGeTg', 여수댁: '0r19H2CGeTg', 일호족발: '8X-uk7WO83k', '신이주신선물 유황오리': 'xc_D1hAraD4', 복향원판점: 'IOz7sdH57PQ', 논골집: 'L9DMbzAsRXM', 노케찹: 'W0tEtSoNGUs', 대원식당: 'W0tEtSoNGUs', 제일식당: 'u4bhSCvA36A', 당케올레국수: 'oGlOUzsCa4k', 홍복: 'JT_90k23UMU', 만천리상회: 'mTOWU4Mtm44', 시미베: 'BY3BY_7ZYSk', 만리향: 'Wj_7fiFawMQ', 서울집: 'zOJrMLxtweM', 제주삼다돈: 'bfBmJCPgCmI', '다람 강동본점': 'KF_8wNtJ9TM', 연지민물매운탕칼국수: 'G_DZw6f5bhk', 까치네: 'Nyg6h7-xxEA', 우리동네수산시장: 'ATPFlMPPkDw'};
 const CH = {
- jh: {n: '홍재', k: 'me', c: '#ece8e0', g: 'hong', ad: 'none', memo: '직접 고른 집'},
+ jh: {n: '홍재', k: 'me', c: '#e3f5ee', g: 'hong', ad: 'none', memo: '직접 고른 집'},
  tzy: {n: '쯔양', k: 'yt', s: 1350, at: '2026.11', c: '#ff8a3d', g: 'bowls', found: 1},
  ssk: {n: '성시경의 먹을텐데', k: 'yt', s: 237, at: '2026.12', c: '#2f8f5b', g: 'soju', ad: 'said'},
  ttg: {n: '또간집', k: 'yt', s: 118, at: '2026', c: '#e2577a', g: 'house'},
