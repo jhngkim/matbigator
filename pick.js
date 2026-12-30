@@ -19,11 +19,11 @@ const RECIPE = [
   {k: 'spicy', f: () => ['매콤한 메뉴로 골랐습니다', SPICY]},
   {k: 'cheap', f: () => ['부담 없이 한 끼 하기 좋은 집입니다', p => p.pr == 1]},
   {k: 'hidden', wide: 1, f: () => ['아직 덜 알려진 집으로 골랐습니다', p => p.sp.length == 1 && p.jh && !p.m.some(m => m.g)]},
-  {k: 'jh', wide: 1, f: () => ['이번에는 홍재가 저장해 둔 집입니다', p => p.jh]},
+  {k: 'jh', wide: 1, f: () => ['이번에는 입모아를 만든 홍재가 고른 집입니다', p => p.jh]},
   {k: 'tv', f: () => ['방송과 인플루언서가 함께 고른 집입니다', p => p.inf > 0 && p.sp.length > p.inf && !p.m.some(m => m.g)]},
   {k: 'solo', w: 3, wide: 1, f: (B, last) => { const n = {}; for (const p of B) for (const c of p.sp) if (/^(yt|ig)$/.test(A.CH()[c].k)) n[c] = (n[c] || 0) + 1; const L = Object.keys(n).filter(c => n[c] > 3 && c != last); if (!L.length) return null; const c = rnd(L); return ['이번에는 ' + A.josa(A.nick(c), '이', '가') + ' 고른 집입니다', p => p.sp.includes(c), c]; }},
   {k: 'kind', w: 2, f: (B, last) => { const n = {}; for (const p of B) if (p.k) n[p.k] = (n[p.k] || 0) + 1; const L = Object.keys(n).filter(k => n[k] > 2 && k != last); if (!L.length) return null; const k = rnd(L); return ['이번에는 ' + k.replace('·', '이나 ') + ' 쪽으로 골랐습니다', p => p.k == k, k]; }},
-  {k: 'rand', f: () => [A.mine() ? '홍재가 저장해 둔 집 가운데 하나입니다' : '믿는 사람들이 고른 집 가운데 하나입니다', () => true]}];
+  {k: 'rand', f: () => [A.mine() ? '저장한 집 가운데 하나입니다' : '믿는 사람들이 고른 집 가운데 하나입니다', () => true]}];
 const MEM = 'matbi.play'; let mem = {r: [], p: [], c: '', d: ''}; try { mem = {...mem, ...JSON.parse(localStorage.getItem(MEM) || '{}')}; } catch {}
 const keep = () => { try { localStorage.setItem(MEM, JSON.stringify(mem)); } catch {} }, put = (k, v, n) => { mem[k] = [v, ...mem[k].filter(x => x != v)].slice(0, n); };
 const order = L => L.map(p => [Math.random() ** (1 / A.good(p)), p]).sort((a, b) => b[0] - a[0]).map(a => a[1]);
