@@ -44,7 +44,7 @@ const CH = {
  jh: {n: '홍재', k: 'me', c: '#e3f5ee', g: 'hong', ad: 'none', memo: '직접 고른 집'},
  tzy: {n: '쯔양', k: 'yt', s: 1350, at: '2026.11', c: '#ff8a3d', g: 'bowls', found: 1},
  ssk: {n: '성시경의 먹을텐데', k: 'yt', s: 237, at: '2026.12', c: '#2f8f5b', g: 'soju', ad: 'said'},
- ttg: {n: '또간집', k: 'yt', s: 118, at: '2026', c: '#e2577a', g: 'house'},
+ ttg: {n: '또간집', aka: '풍자', k: 'yt', s: 118, at: '2026', c: '#e2577a', g: 'house'},
  cj: {n: '최자로드', k: 'yt', s: 78, at: '2021.06', c: '#2d6fd2', g: 'road'},
  bim: {n: '비밀이야', k: 'yt', s: 61.7, at: '2026.12', c: '#5a3f8f', g: 'key', memo: '식자재 유통회사 대표', found: 1},
  ksw: {n: '김사원세끼', k: 'yt', s: 43.4, at: '2026.10', c: '#b23a2e', g: 'tie', ad: 'said', found: 1},
