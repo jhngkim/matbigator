@@ -8431,7 +8431,7 @@
 {"t":"pl","id":"천사곱창 발산본점","n":"천사곱창 발산본점","ct":"서울","a":"마곡동","f":"소곱창","k":"고기","la":37.55915,"lo":126.83653,"ad":"서울 강서구 공항대로 261"},
 {"t":"me","id":"hbb-천사곱창 발산본점-270101","p":"천사곱창 발산본점","c":"hbb","u":"https://www.youtube.com/watch?v=cuclWlMLmPA","at":"2027-01-01","src":"auto"},
 {"t":"me","id":"hbb-마초스테이크-270101","p":"마초스테이크","c":"hbb","u":"https://www.youtube.com/watch?v=q3RW6G1fmP4","at":"2027-01-01","src":"auto"},
-{"t":"pl","id":"천현한우집","n":"천현한우집","ct":"광주","a":"초월읍","f":"한우","k":"고기","la":37.42215,"lo":127.31488,"ad":"경기도 광주시 초월읍 무갑길 68"},
+{"t":"pl","id":"천현한우집","n":"천현한우집","ct":"경기 광주","a":"초월읍","f":"한우","k":"고기","la":37.42215,"lo":127.31488,"ad":"경기도 광주시 초월읍 무갑길 68"},
 {"t":"me","id":"jyw-천현한우집-270101","p":"천현한우집","c":"jyw","u":"https://www.youtube.com/watch?v=IpwNBwqYHh8","at":"2027-01-01","src":"auto"},
 {"t":"me","id":"jyw-백제정육점-270101","p":"백제정육점","c":"jyw","u":"https://www.youtube.com/watch?v=bLgmB_rGIac","at":"2027-01-01","src":"auto"},
 {"t":"me","id":"tzy-옛날김밥-270101","p":"옛날김밥","c":"tzy","u":"https://www.youtube.com/watch?v=Cm_16LY1v-g","at":"2027-01-01","src":"auto"},
@@ -8992,5 +8992,7 @@
 {"t":"me","id":"kdm-해동돼지국밥-270101","p":"해동돼지국밥","c":"kdm","u":"https://www.youtube.com/watch?v=8yhevQ6OT14","d":"2026-02-13","at":"2027-01-01","src":"auto"},
 {"t":"pl","id":"교전떡볶이 본점","n":"교전떡볶이 본점","ct":"부산","a":"대교동","f":"쌀떡볶이·우삼겹떡볶이","k":"분식","la":35.0932,"lo":129.03705,"ad":"부산 영도구 태종로 54-1"},
 {"t":"me","id":"kdm-교전떡볶이 본점-270101","p":"교전떡볶이 본점","c":"kdm","u":"https://www.youtube.com/watch?v=hNKYFnJAS64","d":"2026-02-20","at":"2027-01-01","src":"auto"},
-{"t":"me","id":"dal-지하라면집-270102","p":"지하라면집","c":"dal","u":"https://hajungood.com/entry/%EC%83%9D%ED%99%9C%EC%9D%98-%EB%8B%AC%EC%9D%B8-%EB%85%B8%ED%8F%AC%EC%9D%98-%EB%8B%AC%EC%9D%B8-%ED%8E%B8-%E2%80%93-%EC%B6%A9%EB%AC%B4%EB%A1%9C-%EC%A4%91%ED%99%94%ED%92%8D-%EB%8B%AC%EA%B1%80-%EB%8B%B9%EB%A9%B4%EB%B3%B6%EC%9D%8C%EA%B3%BC-%EB%8B%AD%EB%82%A0%EA%B0%9C-%EA%B5%AC%EC%9D%B4-40%EB%85%84-%EB%9D%BC%EB%A9%B4-%EB%85%B8%ED%8F%AC%EA%B9%8C%EC%A7%80","d":"2025-04-14","at":"2027-01-02","src":"auto"}
+{"t":"me","id":"dal-지하라면집-270102","p":"지하라면집","c":"dal","u":"https://hajungood.com/entry/%EC%83%9D%ED%99%9C%EC%9D%98-%EB%8B%AC%EC%9D%B8-%EB%85%B8%ED%8F%AC%EC%9D%98-%EB%8B%AC%EC%9D%B8-%ED%8E%B8-%E2%80%93-%EC%B6%A9%EB%AC%B4%EB%A1%9C-%EC%A4%91%ED%99%94%ED%92%8D-%EB%8B%AC%EA%B1%80-%EB%8B%B9%EB%A9%B4%EB%B3%B6%EC%9D%8C%EA%B3%BC-%EB%8B%AD%EB%82%A0%EA%B0%9C-%EA%B5%AC%EC%9D%B4-40%EB%85%84-%EB%9D%BC%EB%A9%B4-%EB%85%B8%ED%8F%AC%EA%B9%8C%EC%A7%80","d":"2025-04-14","at":"2027-01-02","src":"auto"},
+{"t":"fx","p":"소통","k":"일식","f":"야키니쿠","at":"2027-01-02","src":"https://www.youtube.com/watch?v=ye1Ml17A_7Q"},
+{"t":"fx","p":"봉래식당","k":"고기","f":"흑돼지 숯불구이·보리밥","at":"2027-01-02","src":"https://www.youtube.com/watch?v=00BklGRlQP8"}
 ]
